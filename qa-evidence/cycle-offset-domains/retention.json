@@ -11,11 +11,15 @@
     },
     {
       "path": "docs/evidence/cycle-offset-domains/receipt.json",
-      "sha256": "6da2d10730f830e57283c0863637f6d2bd4993b5bc9c115c125d7f4c5f16da70"
+      "sha256": "f9bec36afbc9c5bac4fa7a37e3f749d8de55333d818874bd856c9e5f0fc830e8"
     },
     {
       "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
       "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
+    },
+    {
+      "path": "docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
+      "sha256": "aeb11d0a868961cf245c9d9123f758608d569b645853f1b429c31baf97d78942"
     }
   ]
 }

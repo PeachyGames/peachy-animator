@@ -340,6 +340,10 @@
     {
       "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/examples/peach-bot/cycle-offset-inner-loop-native.peachy",
       "end_condition": "Retain as the editable original fixture while this feature needs regression/review coverage"
+    },
+    {
+      "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
+      "end_condition": "Retire when the next range-inference/outgoing-curve calibration supersedes this control"
     }
   ],
   "browser_handoff": {
@@ -357,5 +361,11 @@
     "mapped_executable_matches_pin": true,
     "stale_clones_removed": [],
     "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches"
+  },
+  "reference_project": {
+    "path": "docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
+    "sha256": "aeb11d0a868961cf245c9d9123f758608d569b645853f1b429c31baf97d78942",
+    "purpose": "Native outside-seed full-track control for the next range-inference and outgoing-curve calibration",
+    "end_condition": "Retire when those reference cases are superseded"
   }
 }
