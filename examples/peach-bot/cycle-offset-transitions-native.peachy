@@ -1,0 +1,1118 @@
+{
+  "format": 23,
+  "name": "input2",
+  "fps": 60,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "length": 0.0,
+      "setup": {
+        "x": 0.0,
+        "y": 0.0,
+        "rotation": 0.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "source_parent",
+      "parent": 0,
+      "length": 0.0,
+      "setup": {
+        "x": 0.0,
+        "y": 120.0,
+        "rotation": 0.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "driver",
+      "parent": 1,
+      "length": 60.0,
+      "setup": {
+        "x": 20.0,
+        "y": 0.0,
+        "rotation": 0.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "follower_parent",
+      "parent": 0,
+      "length": 0.0,
+      "setup": {
+        "x": 0.0,
+        "y": -100.0,
+        "rotation": 0.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "follower",
+      "parent": 3,
+      "length": 120.0,
+      "setup": {
+        "x": 0.0,
+        "y": 0.0,
+        "rotation": 30.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "tip",
+      "parent": 4,
+      "length": 20.0,
+      "setup": {
+        "x": 120.0,
+        "y": 0.0,
+        "rotation": 0.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    },
+    {
+      "name": "third",
+      "parent": 0,
+      "length": 80.0,
+      "setup": {
+        "x": 180.0,
+        "y": 50.0,
+        "rotation": -20.0,
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "shear_x": 0.0,
+        "shear_y": 0.0
+      },
+      "inherit": "normal"
+    }
+  ],
+  "constraints": [],
+  "slots": [
+    {
+      "name": "driver_marker",
+      "bone": 2,
+      "attachment": "driver_marker",
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "follower_bar",
+      "bone": 4,
+      "attachment": "follower_bar",
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "follower_accent",
+      "bone": 4,
+      "attachment": "follower_accent",
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "follower_zebra",
+      "bone": 4,
+      "attachment": "follower_zebra",
+      "color": [
+        255,
+        255,
+        255,
+        255
+      ]
+    }
+  ],
+  "skins": {
+    "default": {
+      "driver_marker": {
+        "driver_marker": {
+          "type": "region",
+          "path": "blue_cutout",
+          "width": 128.0,
+          "height": 128.0,
+          "transform": {
+            "x": 0.0,
+            "y": 0.0,
+            "rotation": 0.0,
+            "scale_x": 0.1875,
+            "scale_y": 0.1875
+          }
+        }
+      },
+      "follower_accent": {
+        "follower_accent": {
+          "type": "region",
+          "path": "blue_cutout",
+          "width": 128.0,
+          "height": 128.0,
+          "transform": {
+            "x": 25.0,
+            "y": 35.0,
+            "rotation": 0.0,
+            "scale_x": 0.25,
+            "scale_y": 0.125
+          }
+        }
+      },
+      "follower_bar": {
+        "follower_bar": {
+          "type": "region",
+          "path": "blue_cutout",
+          "width": 128.0,
+          "height": 128.0,
+          "transform": {
+            "x": 60.0,
+            "y": 0.0,
+            "rotation": 0.0,
+            "scale_x": 0.9375,
+            "scale_y": 0.1875
+          }
+        }
+      },
+      "follower_zebra": {
+        "follower_zebra": {
+          "type": "region",
+          "path": "blue_cutout",
+          "width": 128.0,
+          "height": 128.0,
+          "transform": {
+            "x": 90.0,
+            "y": 35.0,
+            "rotation": 0.0,
+            "scale_x": 0.25,
+            "scale_y": 0.125
+          }
+        }
+      }
+    }
+  },
+  "skin_scope": {
+    "required_bones": [],
+    "required_constraints": [],
+    "skins": {}
+  },
+  "events": [],
+  "reference_scale": 100.0,
+  "animations": [
+    {
+      "name": "01_out_bezier",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": {
+                "bezier": [
+                  0.19999981,
+                  0.1827957,
+                  0.8000002,
+                  0.61290324
+                ]
+              }
+            },
+            {
+              "time": 1.5,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "02_out_step",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": "stepped"
+            },
+            {
+              "time": 1.5,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "03_in_out_bezier",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": {
+                "bezier": [
+                  0.12,
+                  -0.31182796,
+                  0.76,
+                  1.3010752
+                ]
+              }
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": {
+                "bezier": [
+                  0.19999981,
+                  0.1827957,
+                  0.8000002,
+                  0.61290324
+                ]
+              }
+            },
+            {
+              "time": 1.5,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "04_outside_extent",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": "stepped"
+            },
+            {
+              "time": 0.5,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.75,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.45,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.75,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 2.0,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 2.0,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "05_mixed_extent",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.2,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.45,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.7,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.15,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.45,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.7,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -70.06666,
+              "curve": "linear"
+            },
+            {
+              "time": 0.2,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.45,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.84999996,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.45,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 2.0,
+              "value": -70.06666,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "06_outside_nonzero",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.1,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.6,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 2.0,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "07_outside_open",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": 202.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 2.0,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "08_inner_bezier_anchor",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": {
+                "bezier": [
+                  0.12,
+                  -0.31182796,
+                  0.76,
+                  1.3010752
+                ]
+              }
+            },
+            {
+              "time": 0.25,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.5,
+              "value": 30.0,
+              "curve": {
+                "bezier": [
+                  0.17777775,
+                  -0.25,
+                  0.6666667,
+                  0.8333333
+                ]
+              }
+            },
+            {
+              "time": 0.95,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 8.0,
+              "curve": {
+                "bezier": [
+                  0.19999981,
+                  0.1827957,
+                  0.8000002,
+                  0.61290324
+                ]
+              }
+            },
+            {
+              "time": 1.5,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    },
+    {
+      "name": "09_inner_bezier_seam",
+      "tracks": [
+        {
+          "bone": 2,
+          "property": "y",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 101.0,
+              "curve": {
+                "bezier": [
+                  0.12,
+                  -0.30457208,
+                  0.6666667,
+                  0.8714561
+                ]
+              }
+            },
+            {
+              "time": 0.25,
+              "value": 5.784445,
+              "curve": {
+                "bezier": [
+                  0.34992948,
+                  0.43217355,
+                  0.70250005,
+                  0.8665795
+                ]
+              }
+            },
+            {
+              "time": 0.45000005,
+              "value": -18.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.75,
+              "value": 8.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.0,
+              "value": 30.0,
+              "curve": {
+                "bezier": [
+                  0.19306664,
+                  -0.2989814,
+                  0.5899795,
+                  0.354363
+                ]
+              }
+            },
+            {
+              "time": 1.25,
+              "value": 5.784445,
+              "curve": {
+                "bezier": [
+                  0.33333334,
+                  -0.13348982,
+                  0.8000002,
+                  0.6219105
+                ]
+              }
+            },
+            {
+              "time": 1.5,
+              "value": 101.0,
+              "curve": "linear"
+            }
+          ]
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": -101.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 0.65,
+              "value": -35.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.05,
+              "value": 45.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.25,
+              "value": 15.0,
+              "curve": "linear"
+            },
+            {
+              "time": 1.5,
+              "value": -101.0,
+              "curve": "linear"
+            }
+          ]
+        }
+      ],
+      "ik_tracks": [],
+      "physics": [],
+      "physics_resets": [],
+      "inherit_tracks": [],
+      "deform_tracks": [],
+      "attachment_tracks": [],
+      "color_tracks": [],
+      "events": [],
+      "draw_order": [],
+      "path_tracks": [],
+      "sequence_tracks": [],
+      "slider_tracks": []
+    }
+  ]
+}

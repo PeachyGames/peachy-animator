@@ -6,23 +6,63 @@ still apply.
 
 ## Resumed — December 2, 2026
 
-Chris requested continuation of `feat/training-deform-authoring` from `6687cc2`.
-The next slice adds closed inner-loop Offset: explicit equal-valued endpoint
-keys can sit inside a longer Bone scalar track. Keys before/after the loop stay
-raw-exact, and receipts and hit masks address the inner loop only. Installed
-Spine 4.3.26 confirmed the original 15..75-frame case with outside sentinels,
-plus Stepped +36/+24/−12-frame and full-period controls. See the
+Chris requested nonlinear loop transitions and outside-key selection on
+`feat/training-deform-authoring`, starting at `704ed31`. The implementation keeps
+native v23 /64 commands /25 MCP tools. Any genuine selected key outside the
+visible loop switches every selected track to 0..the whole animation duration
+(the longest track), and that context persists with the same visible bounds
+after reselection inside. Merely querying all shown keys does not switch range.
+Sparse equal-ended tracks can keep held head/tail gaps without synthetic bounds
+until wrapping; an authored last anchor landing exactly at the global end stays
+genuine there. Generated seams remain unselectable, including before recapture.
+
+Nonlinear inner loops retain outside key times/values while reconstructing the
+neighboring tangents. The prefix Bezier keeps its far-left control; its near-right
+control projects onto the new start tangent. The outgoing closing curve follows
+the new start curve kind, keeping the old far-right Bezier control when present
+or using the calibrated default for an old Linear/Stepped curve. Source first/last
+values must match, and degenerate or nonfinite tangent solutions refuse atomically.
+Phase zero restores raw source keys/curves. Whole-period no-ops, fixed previews,
+pending edits and history retain their existing protections. See the
 [current review](evidence/cycle-offset-domains/index.html),
 [receipt](evidence/cycle-offset-domains/receipt.json) and
-[scope](slices/cycle-offset.md#closed-inner-loops--december-2-2026).
+[scope](slices/cycle-offset.md#nonlinear-transitions-and-outside-seeds--december-2-2026).
 
-Outside seeds still refuse explicitly: Spine's outside-seed control switches
-to the full track even while the inner bounds stay visible. That inference is
-not yet implemented. Missing/mismatched endpoints, non-Linear outgoing end
-curves when later keys exist, open loops and other timeline families remain
-separate gates. Next: calibrate that outgoing-curve case and outside-seed range
-inference, then broader typed tracks. The live desktop MCP bridge and hosted
-CI/main integration remain open. The canceled female-pose full run stays canceled.
+Installed Spine 4.3.26 black-box controls now use nine original fixture clips.
+They establish mixed-selection global fallback, sparse +24/+30/+36-frame moves,
+the genuine final anchor at Frame120, unequal-endpoint refusal, and incoming/
+outgoing Bezier reconstruction. The earlier December 2 inner-loop checkpoint
+and November proofs below retain their original scopes. Final focused checks pass
+41 engine, 18 desktop, six MCP unit and four actual-stdio tests, formatting,
+all-target Clippy, workspace build and seven architecture checks. Bounded native
+acceptance is complete:
+
+- Nonlinear +.5 drag, one-step Undo/Redo and Save match installed authored keys/
+  handles with maximum absolute error 1.1649169920247e−5.
+- Outside key at 0, +.4, produces six keys without bounds. Moving that same key, now
+  inside at .4, another +.1 retains effective 0..2 with requested .25..1.25;
+  the seven-key result has a fake seam at 0 and genuine final anchor at 2. One-step
+  Undo/Redo is exact. Maximum installed-reference error is 4.768371586e−8.
+- Actual Cmd selection of the outside driver key at 0 plus inside follower at .65, then +.2,
+  gives both tracks effective 0..2 and exactly two mapped selected targets.
+  Maximum installed-reference error is 1.9799804676e−6. All native comparisons
+  use the existing 0.0001 bound.
+
+Save/fresh-process recovery matches the complete typed Document, with no Undo,
+Redo, dirty state, Offset memory or pending edits and one image. The
+[new editable native result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes nine clips ×52 samples, **468 external-runtime poses at 0.001**; maximum
+world error is 1.948218692859882e−5 and Region error is 1.52587890625e−5.
+All owned reference/native processes are closed. Original reference controls are
+retained as [baseline](evidence/cycle-offset-domains/reference-transition-baseline.spine)
+and [results](evidence/cycle-offset-domains/reference-transition-results.spine).
+The prior inner-loop fixture remains a historical regression, not this result's
+runtime proof.
+
+Next: broader typed timelines and UI parity.
+Degenerate/nonfinite tangent cases remain explicit refusals. Complete marquee/
+Graph and other UI parity, the live desktop MCP bridge, and hosted CI/main
+integration remain open. The canceled female-pose full run stays canceled.
 
 ## Previous checkpoint — November 16, 2026
 

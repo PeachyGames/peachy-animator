@@ -1,6 +1,52 @@
 # Implementation provenance
 
-## Closed inner-loop Offset — December 2, 2026
+## Nonlinear transitions and outside seeds — December 2, 2026
+
+Independent code continues from `704ed31` using the existing periodic planner,
+shared sampler/subdivision and ordinary Bezier tangent geometry. A genuine
+outside seed chooses one action-wide 0..animation-duration context; query-only
+eligibility does not choose that context. Sparse closed sources retain every
+authored anchor and model held gaps without forcing stored bounds before wrap.
+Exact global-end authored identity is kept separate from generated seam identity.
+Complete raw-track and global-duration stale checks protect remembered origins.
+No native schema, persistent command or MCP tool is added: v23 /64 commands /25
+tools remain unchanged.
+
+Owned installed Spine 4.3.26 input/exports use nine original seven-Bone fixture
+clips and one original blue-cutout PNG. Accepted controls establish action-wide
+fallback for a mixed outside/inside selection, sparse +24/+30/+36-frame behavior,
+a genuine last anchor at Frame120, and refusal with unchanged export when source
+first/last values differ. Incoming-curve controls retain the prefix's far-left
+Bezier control while projecting its near-right control to the new start tangent.
+The closing curve follows the new start kind, retains the old far-right Bezier
+control when present and uses calibrated defaults for old Linear/Stepped curves.
+The curved-seam export supplies numeric goldens at the existing 0.0001 sampler/
+subdivision approximation bound. An earlier interrupted open-track attempt is
+excluded; the later visible refusal is the accepted observation.
+
+Final source checks pass engine41/Desktop18/MCP6unit4stdio and local source gates.
+Actual Peachy native nonlinear +.5 drag, one-step Undo/Redo and Save match the
+installed authored keys/handles within maximum absolute error 1.1649169920247e−5.
+Native outside key at 0, +.4, then the same key at .4, +.1, retains global 0..2 under
+visible .25..1.25, with sparse six-key then seven-key output and exact history. Real Cmd
+selection of the outside driver key at 0 plus inside follower at .65, +.2, verifies action-wide
+0..2 and exactly two mapped selected targets. Those controls match installed data
+within 4.768371586e−8 and 1.9799804676e−6 respectively, below 0.0001.
+
+Whole typed-Document Save/fresh recovery is exact, with no history, dirty state,
+Offset memory or pending edits and one image. The
+[new native nine-clip result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes 468 public-API-only external runtime poses at 0.001, maximum world error
+1.948218692859882e−5 and Region error 1.52587890625e−5. All owned reference/native
+processes are closed. The [original reference baseline](evidence/cycle-offset-domains/reference-transition-baseline.spine)
+and [accepted result controls](evidence/cycle-offset-domains/reference-transition-results.spine)
+contain our original fixture data. See the
+[current receipt](evidence/cycle-offset-domains/receipt.json). The earlier dated
+proofs and inner-loop fixture below retain their original scopes. Licensed
+captures remain outside Git; compact numeric receipts identify accepted controls. No proprietary editor or
+runtime implementation, or private artist artwork, was inspected or copied.
+
+## Earlier closed inner-loop checkpoint — December 2, 2026
 
 Independent code extends the existing periodic planner by separating immutable
 outside keys from the closed inner source, reconstructing complete tracks and
@@ -17,8 +63,9 @@ Reference captures are disposable; the compact receipt retains numeric results
 and export hashes. No proprietary implementation was inspected or copied.
 
 Actual Peachy native input, complete saved/fresh typed-document comparison and
-external runtime API comparisons verify the bounded extension. Outgoing
-non-Linear end curves and outside-seed range inference remain explicit gates.
+external runtime API comparisons verified that bounded extension. At that
+checkpoint outgoing non-Linear end curves and outside-seed range inference were
+explicit gates; the continuation above addresses their calibrated subset.
 See [scope](slices/cycle-offset.md#closed-inner-loops--december-2-2026) and
 [receipt](evidence/cycle-offset-domains/receipt.json).
 

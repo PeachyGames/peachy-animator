@@ -340,7 +340,7 @@ impl Editor {
                 let offset = ui.add_enabled(
                     available,
                     egui::Button::selectable(self.cycle_offset.enabled, "Offset"),
-                ).on_hover_text("Offset whole closed Bone property tracks around the loop, using the selected keys as seeds. Other timeline families are not supported yet.");
+                ).on_hover_text("Offset Bone motion using the selected keys as seeds. Selecting a key outside the loop uses the full animation for all selected tracks. First and last values must match.");
                 let rect = offset.rect.intersect(ui.clip_rect());
                 if rect.is_positive() {
                     self.record_target("timelineOffset", rect);

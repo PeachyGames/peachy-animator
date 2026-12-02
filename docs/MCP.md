@@ -7,8 +7,25 @@ evaluation and file services as the desktop. It uses the official
 [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk), pinned by Cargo.lock.
 
 The current implementation publishes **native v23 /64 commands /25 tools**.
-The two new tools, `offset_animation_keys` and `reset_cycle_offset_memory`, expose
-the shared closed Bone-track Offset operations. Requested-key mapping checks now
+The shared `offset_animation_keys` operation now supports nonlinear inner-loop
+transitions and action-wide outside-seed fallback to 0..animation duration;
+`reset_cycle_offset_memory` retains its existing contract. Sparse equal-ended
+tracks preserve authored-anchor identity, including a final anchor landing at
+the global end, while generated seams stay excluded from selection. This
+December 2 continuation starts at `704ed31`; focused checks pass 41 engine,
+18 desktop, six MCP unit and four actual-stdio cases plus the local source gates.
+Bounded native nonlinear, repeated outside-seed and mixed-selection input passes,
+including exact one-step Undo/Redo and whole typed-Document Save/fresh recovery.
+The [nine-clip native result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes 468 external-runtime poses at 0.001. Fresh state has no history, dirty
+state, memory or pending edits and one image; all owned reference/native processes
+are closed. These are shared-operation/native checks, alongside the focused
+stdio tests; no live desktop MCP bridge is claimed. See the
+[current receipt](evidence/cycle-offset-domains/receipt.json).
+See the [current scope](slices/cycle-offset.md#nonlinear-transitions-and-outside-seeds--december-2-2026).
+
+The historical November 16 tools exposed the same closed Bone-track Session
+boundary. Its requested-key mapping checks
 pass 16 engine cases, six MCP unit/two actual stdio cases, fifteen desktop cases,
 regressions, formatting, Clippy/build and architecture7. The latest exact-server
 study passes **32 requests**: 29 in an authoring session that constructs the
@@ -269,21 +286,33 @@ assumes a selectable original start key at remembered phase zero:
 ```
 
 Every supplied key must exist. A nonempty valid subset of **actual anchor seeds**
-shifts its closed Bone/property loops, including unselected inner keys. Multiple
-distinct seeds on the same track still apply one offset; duplicate exact IDs
-reject. Each affected loop needs first/end keys exactly at the explicit bounds
-and matching endpoint values. Keys before/after those bounds are preserved
-raw-exact; receipts contain only affected inner keys. If later keys exist, the
-loop-end outgoing curve must currently be Linear. Outside seeds, open loops
-and non-Bone families are unsupported. This tool does not retime an arbitrary
-partial key selection or infer a loop from the current selection.
+shifts its closed Bone/property loops, including unselected affected keys.
+Multiple distinct seeds on one track still apply one offset; duplicate exact IDs
+reject. If all genuine seeds are inside the requested range, each affected loop
+needs exact bound keys and matching endpoint values. Outside key times/values
+stay fixed; adjacent Bezier controls are reconstructed from the new seam tangent.
+The prefix retains its far-left control, and a Bezier closing transition retains
+its old far-right control or uses the calibrated default if the old curve was
+Linear/Stepped. The closing curve kind follows the new loop-start curve.
+
+Any genuine seed outside the requested range switches **all selected tracks**
+to `0..animation.duration()`, including a shorter track's held tail. This is an
+action-wide range, not a per-track extent. The fallback is remembered for the
+same requested range after reselection inside. Selectability queries alone do
+not trigger fallback. A sparse track may begin/end inside that global range:
+it retains every authored key and need not materialize bounds before wrapping.
+Its first/last source values must still match. Open loops, other timeline
+families and degenerate/nonfinite tangent solutions refuse atomically. Offset
+does not retime an arbitrary partial selection.
 
 `get_animation_keys` inventories stored keys, including generated boundaries;
 their presence does not by itself make them selectable Offset anchors. At
 remembered phase zero, original start/end keys are actual anchors. With nonzero
 movement, those two distinct requested IDs may map to the same wrapped target.
-At a nonzero remembered phase, the closing end is fake; start is actual only
-when an original anchor lands there. Cached generated boundary requests map to
+For a dense closed source at a nonzero remembered phase, the closing end is
+fake; start is actual only when an original anchor lands there. A sparse source's
+last authored anchor landing exactly at the global end stays genuine at that
+end, with a generated start seam excluded. Cached generated boundary requests map to
 `null`, are ignored and do not seed tracks. Classification happens before a
 cohort recapture. Mixed requests operate only on tracks seeded by actual anchors.
 
@@ -303,18 +332,22 @@ departed track counts as new; its old memory is not revived. Prior seam keys may
 therefore become ordinary source keys when an expanded set is recaptured.
 Changing selection without calling Offset does not itself mutate memory.
 
-Every remembered old track/context is checked before a shrink or expansion,
-including tracks about to depart. Raw edits, rename/FPS changes or other stale
-affected context refuse atomically. Reset explicitly before intentional recapture;
+Every remembered old track/context is checked before a query, advance, shrink or
+expansion, including tracks about to depart. Global fallback also binds the
+whole animation duration, so an unrelated longest-track edit can make it stale.
+Raw edits, rename/FPS changes or other stale affected context refuse atomically.
+Reset explicitly before intentional recapture;
 a failing offset never silently clears the old cache. Missing/null/unknown fields,
 positional objects encoded as arrays, non-string property tokens, invalid IDs,
 duplicate seeds, nonfinite/unrepresentable results and stale revisions also
 preserve Document, pending values, redo, memory and revision.
 
 The response is `{revision,state,keys,boundaryKeys,phases,mappings}`. `keys` includes all
-current keys of the affected tracks, not just seeds; `boundaryKeys` identifies the
-two loop bounds per track. Each phase record contains `source`, `range:{start,end}`
-and `phase`, relative to that cohort's captured originals. `mappings` preserves
+current affected keys, not just seeds; an inner-loop receipt excludes outside
+keys. `boundaryKeys` identifies only loop bounds actually stored, so an unwrapped
+sparse track can return none. Each phase record contains `source`,
+`range:{start,end}` and `phase`, relative to that cohort's captured originals;
+the range is the effective global range after fallback. `mappings` preserves
 the original requested key order, with one `{source,target}` entry per request;
 target is an exact accepted key ID or null. Distinct endpoint sources can share
 one accepted target without losing either mapping entry. Whole-track output keys
@@ -354,9 +387,14 @@ release and the reserved Offset/Loop Start/End footer at 1120×740. They produce
 the distinct public `68126` result and its own 364-pose runtime proof above; they
 do not assign that runtime result to `050f`. See the [native review](evidence/cycle-offset-ui.html)
 and [scalar evidence](evidence/cycle-offset-ui.json).
-Broader timeline families, open/outside ranges, Shift/ripple, native negative/
-full-period/Stepped/nonzero-loop interactions, canonical start/end unmerge
-selection, broader history/context rules and full Spine Offset parity remain open.
+The December 2 continuation adds installed-reference controls for Stepped,
+negative/full-period movement, inner loops, nonlinear transitions and outside
+seeds. Its source checks and bounded Peachy native nonlinear/outside/repeat/mixed
+selection, one-step history, exact fresh recovery and 468-pose runtime comparison
+pass in the [current receipt](evidence/cycle-offset-domains/receipt.json).
+Broader timeline families, open loops, Shift/ripple, canonical dense
+start/end unmerge selection, broader history/context rules, complete UI parity,
+the live desktop MCP bridge and hosted CI/main integration remain open.
 
 ## Exact authored key inventory and mixed timing
 

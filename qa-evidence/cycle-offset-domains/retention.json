@@ -1,25 +1,33 @@
 {
   "owner": "codex-peachy-offset",
-  "purpose": "Current standalone feature review, numeric verification and editable original native result",
-  "reason": "Selected review embeds one inspected native capture; source fixture supports current regression and review",
+  "purpose": "Current nonlinear/outside-key review and original editable regression controls",
+  "reason": "Two inspected native captures and compact numeric proof; native baseline/latest state support current comparison",
   "budget_bytes": 4000000,
-  "end_condition": "Retire review when superseded by the next accepted cycle-offset review; retain editable fixture while regression coverage depends on it",
+  "end_condition": "Supersede review/control evidence after accepted Cycle Offset changes; retain editable fixtures until equivalent regression coverage exists",
   "files": [
     {
       "path": "docs/evidence/cycle-offset-domains/index.html",
-      "sha256": "60e2eea0e4eac774ea7f668744db7910ff8348891697344466dd37fefdd2b5f8"
+      "sha256": "8cfca7678a659ac5b91c0daef9e8007b5aa03be2fd113722e7925e6302873fdc"
     },
     {
       "path": "docs/evidence/cycle-offset-domains/receipt.json",
-      "sha256": "f9bec36afbc9c5bac4fa7a37e3f749d8de55333d818874bd856c9e5f0fc830e8"
+      "sha256": "3c0896b88835f7506f7e2b1744e5c593f7dc9daf936b5ad9ac65d8e153cf1e6a"
     },
     {
       "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
       "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
     },
     {
-      "path": "docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
-      "sha256": "aeb11d0a868961cf245c9d9123f758608d569b645853f1b429c31baf97d78942"
+      "path": "examples/peach-bot/cycle-offset-transitions-native.peachy",
+      "sha256": "c771f55b81393f1d859b907d7074b1848ca328d993f2150fa75091ccd96354c1"
+    },
+    {
+      "path": "docs/evidence/cycle-offset-domains/reference-transition-baseline.spine",
+      "sha256": "89ef79bfc0bda7d2eb8206fe946f67930f6aa292ab96b65235ec33cdd4101527"
+    },
+    {
+      "path": "docs/evidence/cycle-offset-domains/reference-transition-results.spine",
+      "sha256": "aa11891d686ec509339dd34403bb85dcde337dba780481634ad710a5dc2ba6a2"
     }
   ]
 }

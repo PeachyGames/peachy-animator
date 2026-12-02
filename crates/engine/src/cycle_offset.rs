@@ -1,6 +1,7 @@
 //! Periodic key movement with original-curve memory, separate from ordinary retiming.
-//! Exact selected Bone scalar keys seed closed property loops. Keys outside an
-//! explicit loop stay untouched; other typed timelines remain extension gates.
+//! Exact selected Bone scalar keys seed closed property loops. Adjacent boundary
+//! handles follow the shifted tangents; outside seeds use the whole clip range.
+//! Other typed timelines remain extension gates.
 use crate::{AnimationKey, curve_value};
 use peachy_document::{Curve, Document, Keyframe, Property, Track};
 use std::{
@@ -67,6 +68,15 @@ struct TrackMemory {
     after: Arc<[Keyframe]>,
     expected: Arc<[Keyframe]>,
     phase: f32,
+    sparse: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct OffsetContext {
+    animation: usize,
+    requested: CycleOffsetRange,
+    effective: CycleOffsetRange,
+    fallback: bool,
 }
 
 /// Session-only original curves and accepted phases for one active canonical
@@ -77,6 +87,7 @@ struct TrackMemory {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CycleOffsetMemory {
     tracks: BTreeMap<TrackId, TrackMemory>,
+    context: Option<OffsetContext>,
 }
 impl CycleOffsetMemory {
     pub fn is_empty(&self) -> bool {
@@ -85,6 +96,16 @@ impl CycleOffsetMemory {
     /// Explicitly forget origins before recapturing changed affected tracks.
     pub fn clear(&mut self) {
         self.tracks.clear();
+        self.context = None;
+    }
+
+    /// Accepted range for these visible bounds, including an outside-seed fallback.
+    pub fn effective_range(
+        &self,
+        animation: usize,
+        requested: CycleOffsetRange,
+    ) -> Option<CycleOffsetRange> {
+        matching_context(self, animation, requested).map(|context| context.effective)
     }
 }
 
@@ -121,7 +142,7 @@ pub struct CycleOffsetOutcome {
     pub memory: CycleOffsetMemory,
     /// All current affected key IDs, in first-requested track order, then time.
     pub keys: Vec<AnimationKey>,
-    /// The two loop-boundary IDs per affected track; these need not be new keys.
+    /// Existing loop-boundary IDs per affected track, from zero to two for sparse tracks.
     pub boundary_keys: Vec<AnimationKey>,
     pub phases: Vec<CycleOffsetPhase>,
     /// Only requested seeds, never an instruction to select all affected keys.
@@ -170,12 +191,7 @@ impl CycleOffsetPlan {
         range: CycleOffsetRange,
         memory: &CycleOffsetMemory,
     ) -> Result<Self, String> {
-        let requested_keys = classify_requested(document, animation, keys, range, memory)?;
-        if keys.iter().any(|key| {
-            matches!(key, AnimationKey::Bone { time, .. } if *time < range.start || *time > range.end)
-        }) {
-            return Err("Cycle Offset source keys outside the explicit loop bounds remain unsupported".into());
-        }
+        let mut requested_keys = classify_requested(document, animation, keys, range, memory)?;
         let clip = document
             .animations
             .get(animation)
@@ -183,6 +199,38 @@ impl CycleOffsetPlan {
         if keys.is_empty() {
             return Err("Select at least one existing key for Cycle Offset".into());
         }
+        if !requested_keys.iter().any(|seed| seed.selectable) {
+            return Ok(Self {
+                memory: memory.clone(),
+                selected: Vec::new(),
+                requested: requested_keys,
+            });
+        }
+        let fallback = matching_context(memory, animation, range)
+            .is_some_and(|context| context.fallback)
+            || requested_keys.iter().any(|seed| {
+                seed.selectable
+                    && (seed.source.time() < range.start || seed.source.time() > range.end)
+            });
+        let effective = if fallback {
+            CycleOffsetRange {
+                start: 0.,
+                end: clip.duration(),
+            }
+        } else {
+            range
+        };
+        effective.duration()?;
+        for seed in &mut requested_keys {
+            seed.track.start = time_id(effective.start);
+            seed.track.end = time_id(effective.end);
+        }
+        let context = OffsetContext {
+            animation,
+            requested: range,
+            effective,
+            fallback,
+        };
         let mut selected = Vec::new();
         let mut requested = BTreeSet::new();
         for seed in &requested_keys {
@@ -199,7 +247,8 @@ impl CycleOffsetPlan {
                 requested: requested_keys,
             });
         }
-        let expands_context = selected.iter().any(|id| !memory.tracks.contains_key(id));
+        let expands_context = memory.context != Some(context)
+            || selected.iter().any(|id| !memory.tracks.contains_key(id));
         let mut next = if expands_context {
             CycleOffsetMemory::default()
         } else {
@@ -207,33 +256,27 @@ impl CycleOffsetPlan {
             retained.tracks.retain(|id, _| requested.contains(id));
             retained
         };
+        next.context = Some(context);
         for id in &selected {
             let track = track(document, *id)?;
             if !next.tracks.contains_key(id) {
-                let start = track.keys.partition_point(|key| key.time < range.start);
-                let end = track.keys.partition_point(|key| key.time <= range.end);
+                let start = track.keys.partition_point(|key| key.time < effective.start);
+                let end = track.keys.partition_point(|key| key.time <= effective.end);
                 let inner = &track.keys[start..end];
                 let Some((first, last)) = inner.first().zip(inner.last()) else {
                     return Err(
                         "Cycle Offset needs explicit first/end keys at the loop bounds".into(),
                     );
                 };
-                if inner.len() < 2
-                    || time_id(first.time) != id.start
-                    || time_id(last.time) != id.end
-                {
+                let sparse = time_id(first.time) != id.start || time_id(last.time) != id.end;
+                let whole_clip = effective.start == 0. && effective.end == clip.duration();
+                if inner.len() < 2 || (sparse && !whole_clip) {
                     return Err(
                         "Cycle Offset needs explicit first/end keys at the loop bounds".into(),
                     );
                 }
                 if first.value != last.value {
                     return Err("Cycle Offset first and last values must match".into());
-                }
-                if end < track.keys.len() && last.curve != Curve::Linear {
-                    return Err(
-                        "Cycle Offset inner loops currently need a Linear outgoing end curve"
-                            .into(),
-                    );
                 }
                 let original: Arc<[Keyframe]> = inner.to_vec().into();
                 next.tracks.insert(
@@ -247,12 +290,13 @@ impl CycleOffsetPlan {
                             .name
                             .clone(),
                         fps: document.fps,
-                        range,
+                        range: effective,
                         original,
                         before: track.keys[..start].to_vec().into(),
                         after: track.keys[end..].to_vec().into(),
                         expected: track.keys.clone().into(),
                         phase: 0.,
+                        sparse,
                     },
                 );
             }
@@ -272,9 +316,7 @@ impl CycleOffsetPlan {
         if !delta.is_finite() {
             return Err("Cycle Offset delta must be finite".into());
         }
-        for (id, remembered) in &self.memory.tracks {
-            validate_expected(document, *id, remembered)?;
-        }
+        validate_memory(document, &self.memory)?;
         let mut candidate = document.clone();
         let mut memory = self.memory.clone();
         let mut keys = Vec::new();
@@ -286,32 +328,53 @@ impl CycleOffsetPlan {
                 .get_mut(id)
                 .ok_or("Missing Cycle Offset track memory")?;
             let phase = advance_phase(entry.phase, delta, entry.range.duration()?)?;
+            let mut sparse_boundaries = None;
             let shifted = if phase.to_bits() == entry.phase.to_bits() {
                 entry.expected[entry.before.len()..entry.expected.len() - entry.after.len()]
                     .to_vec()
             } else if phase == 0. {
                 // Full return to the source phase restores its raw curve/time bits.
                 entry.original.to_vec()
+            } else if entry.sparse {
+                let outcome =
+                    crate::cycle_offset_sparse::shift(&entry.original, entry.range, phase)?;
+                sparse_boundaries = Some(outcome.boundaries);
+                outcome.keys
             } else {
                 offset_scalar(&entry.original, entry.range, phase)?
             };
+            let mut before = entry.before.to_vec();
+            let mut shifted = shifted;
+            crate::cycle_offset_transition::boundary_curves(
+                &entry.original,
+                &mut shifted,
+                &mut before,
+                &entry.after,
+                phase,
+            )?;
             let target = candidate.animations[id.animation]
                 .tracks
                 .iter_mut()
                 .find(|track| track.bone == id.bone && track.property == id.property)
                 .ok_or("Cycle Offset target track disappeared")?;
-            target.keys = entry
-                .before
+            target.keys = before
                 .iter()
                 .chain(&shifted)
                 .chain(entry.after.iter())
                 .copied()
                 .collect();
             keys.extend(shifted.iter().map(|key| id.key(key.time)));
-            boundary_keys.extend([
-                id.key(shifted[0].time),
-                id.key(shifted[shifted.len() - 1].time),
-            ]);
+            let boundaries = sparse_boundaries.unwrap_or_else(|| {
+                [entry.range.start, entry.range.end]
+                    .into_iter()
+                    .filter(|time| {
+                        shifted
+                            .iter()
+                            .any(|key| time_id(key.time) == time_id(*time))
+                    })
+                    .collect()
+            });
+            boundary_keys.extend(boundaries.into_iter().map(|time| id.key(time)));
             phases.push(CycleOffsetPhase {
                 source: id.key(entry.original[0].time),
                 range: entry.range,
@@ -421,6 +484,19 @@ pub fn cycle_offset_selectable_keys(
 struct SelectableSources {
     existing: BTreeSet<u32>,
     anchors: Option<BTreeSet<u32>>,
+    remembered_range: Option<CycleOffsetRange>,
+}
+
+fn matching_context(
+    memory: &CycleOffsetMemory,
+    animation: usize,
+    range: CycleOffsetRange,
+) -> Option<OffsetContext> {
+    memory.context.filter(|context| {
+        context.animation == animation
+            && time_id(context.requested.start) == time_id(range.start)
+            && time_id(context.requested.end) == time_id(range.end)
+    })
 }
 
 fn classify_requested(
@@ -438,9 +514,8 @@ fn classify_requested(
         .ok_or("Unknown animation for Cycle Offset")?;
     // Context transitions cannot discard evidence of an intervening stale edit,
     // even when a requested source itself is a generated, ignored boundary.
-    for (id, remembered) in &memory.tracks {
-        validate_expected(document, *id, remembered)?;
-    }
+    validate_memory(document, memory)?;
+    let context = matching_context(memory, animation, range);
     let mut facts: BTreeMap<TrackId, SelectableSources> = BTreeMap::new();
     let mut seen = BTreeSet::new();
     let mut requested = Vec::with_capacity(keys.len());
@@ -467,9 +542,18 @@ fn classify_requested(
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
                 let current = track(document, id)?;
-                let anchors = memory
-                    .tracks
-                    .get(&id)
+                let remembered = context.and_then(|_| {
+                    memory
+                        .tracks
+                        .iter()
+                        .find(|(other, _)| {
+                            other.animation == id.animation
+                                && other.bone == id.bone
+                                && other.property == id.property
+                        })
+                        .map(|(_, track)| track)
+                });
+                let anchors = remembered
                     .map(|remembered| {
                         anchor_lineage(remembered).map(|anchors| anchors.into_keys().collect())
                     })
@@ -477,6 +561,7 @@ fn classify_requested(
                 entry.insert(SelectableSources {
                     existing: current.keys.iter().map(|key| time_id(key.time)).collect(),
                     anchors,
+                    remembered_range: remembered.map(|track| track.range),
                 })
             }
         };
@@ -487,12 +572,12 @@ fn classify_requested(
         if !seen.insert((id, identity)) {
             return Err("Duplicate Cycle Offset source key".into());
         }
-        let selectable = *time >= range.start
-            && *time <= range.end
-            && fact
-                .anchors
-                .as_ref()
-                .is_none_or(|anchors| anchors.contains(&identity));
+        let selectable = fact.anchors.as_ref().is_none_or(|anchors| {
+            anchors.contains(&identity)
+                || fact
+                    .remembered_range
+                    .is_some_and(|bounds| *time < bounds.start || *time > bounds.end)
+        });
         requested.push(RequestedSeed {
             track: id,
             source: source.clone(),
@@ -510,6 +595,10 @@ struct TrackLineage {
 }
 
 fn anchor_times(memory: &TrackMemory) -> Result<Vec<f32>, String> {
+    if memory.sparse {
+        return crate::cycle_offset_sparse::shift(&memory.original, memory.range, memory.phase)
+            .map(|outcome| outcome.anchors);
+    }
     memory.original[..memory.original.len() - 1]
         .iter()
         .map(|key| {
@@ -528,7 +617,7 @@ fn anchor_lineage(memory: &TrackMemory) -> Result<BTreeMap<u32, usize>, String> 
         if lineage.insert(time_id(time), index).is_some() {
             return Err("Cycle Offset original anchor identities collapse".into());
         }
-        if memory.phase == 0. && time_id(time) == time_id(memory.range.start) {
+        if !memory.sparse && memory.phase == 0. && time_id(time) == time_id(memory.range.start) {
             // Original closing keys were independently confirmed to follow the
             // same moved anchor as their matching original first key.
             lineage.insert(time_id(memory.range.end), index);
@@ -587,6 +676,22 @@ fn validate_expected(document: &Document, id: TrackId, memory: &TrackMemory) -> 
     Ok(())
 }
 
+fn validate_memory(document: &Document, memory: &CycleOffsetMemory) -> Result<(), String> {
+    for (id, remembered) in &memory.tracks {
+        validate_expected(document, *id, remembered)?;
+    }
+    if let Some(context) = memory.context
+        && context.fallback
+        && document
+            .animations
+            .get(context.animation)
+            .is_none_or(|clip| time_id(context.effective.end) != time_id(clip.duration()))
+    {
+        return Err("Stale Cycle Offset clip duration; explicitly forget its memory and recapture before editing".into());
+    }
+    Ok(())
+}
+
 fn advance_phase(phase: f32, delta: f32, duration: f32) -> Result<f32, String> {
     // Reduce the delta before adding: a huge whole-period move must not swallow
     // the already accepted fractional phase in a wide floating-point sum.
@@ -615,7 +720,7 @@ fn advance_phase(phase: f32, delta: f32, duration: f32) -> Result<f32, String> {
     Ok(if result == 0. { 0. } else { result })
 }
 
-fn moved_time(time: f32, range: CycleOffsetRange, phase: f32) -> Result<f32, String> {
+pub(crate) fn moved_time(time: f32, range: CycleOffsetRange, phase: f32) -> Result<f32, String> {
     let duration = range.duration()?;
     let relative = time - range.start;
     let sum = relative + phase;

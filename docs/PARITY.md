@@ -1,20 +1,30 @@
 # Spine parity tracking
 
-December 2: resumed `feat/training-deform-authoring`. Closed inner-loop Offset
-now preserves outside sentinel keys and uses inner-only receipts/hit masks.
-Original installed-editor controls establish Stepped seam sidedness, negative
-and full-period movement, and an inner loop within a longer track. Outside-seed
-range inference and non-Linear outgoing end curves remain open. See the
+December 2 continuation from `704ed31`: nonlinear inner-loop transitions and
+outside-key selection are implemented. Any genuine outside seed applies the
+whole animation range to every selected track; the same visible range remembers
+that fallback after reselection inside. Sparse equal-ended tracks retain all
+authored anchors, including a last anchor exactly at the global end. Generated
+seams remain unselectable. Adjacent Bezier tangents are reconstructed while
+outside key times/values stay fixed for an inner-loop action. Nine original
+installed-editor fixture clips supply the reference controls. Focused checks pass
+engine41/Desktop18/MCP6unit4stdio and local source gates. Bounded native nonlinear,
+repeated outside-seed and mixed-selection input passes with exact one-step
+Undo/Redo and complete typed-Document Save/fresh-process recovery. The
+[new nine-clip native result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes 468 external-runtime poses at 0.001, maximum world error
+1.948218692859882e−5 and Region error 1.52587890625e−5. All owned reference/native
+processes are closed. See the
 [current review](evidence/cycle-offset-domains/index.html),
 [receipt](evidence/cycle-offset-domains/receipt.json) and
-[scope](slices/cycle-offset.md#closed-inner-loops--december-2-2026).
+[scope](slices/cycle-offset.md#nonlinear-transitions-and-outside-seeds--december-2-2026).
 
 The behavior target is the installed Spine Editor **4.3.26** and compatible 4.3
 runtime JSON. A feature is accepted through independent implementation, command/
 history checks, native interaction where applicable, and a controlled editor/runtime
 comparison. The native `.peachy` format is our own editable model.
 
-The current **bounded cycle Offset checkpoint** exposes **v23 /64 commands /25
+The historical **November 16 bounded cycle Offset checkpoint** exposes **v23 /64 commands /25
 tools**, including `offset_animation_keys` and `reset_cycle_offset_memory`.
 Actual anchors seed whole closed Bone/property tracks; mappings and a shared mask
 exclude generated seams. Native candidate02 passes on Desktop `dc60e423…b2998`:
@@ -195,7 +205,7 @@ not a new native claim. All final affected local checks pass. See
 | Mesh Tools view | Size/Feather/Hull soft selection for unweighted Setup vertex drags and nudges; frozen atomic gestures, influence colors and radius rings | Single selected vertex; Rotate/Scale, weighted/Animate soft transforms and other vertex attachment types remain pending. See [scope](VIEWS.md) |
 | Compact Timeline view | Shared cursor/transport, exact global key markers, decimal entry, snapped/Shift scrubbing, Loop wrapping, pan/zoom and Zoom Keys below the viewport | Independent of Dopesheet visibility; input/history/pose and minimum-window checks. Shared pan/zoom, free docking and exact installed interaction parity remain pending. See [scope](VIEWS.md) |
 | Timeline authoring | Exact typed owner/key inventory, bounded all-owner rows/selection and ordinary mixed retiming/removal; grouped clipboard with global origin, separate source receipts and explicit engine/MCP target maps; animation rename/duplicate | Grouped MCP run02/57, source checks,208 runtime poses and bounded native authoring/minimum/Save/fresh-reopen pass. Paste preserves original selection; typed-document recovery is exact without raw JSON byte equality. Later leaf routing passes five native owner cases, native Undo and same-case Save/fresh typed reopen against MCP71. Compound direct Bone/Slot presentation and explicit Slot leaf targets pass MCP44 and bounded Native14b: mixed12-key retime/history/cancel, minimum timeline targets and Save/fresh reopen; separate MCP10 reads the edited native Save exactly. See [compound review](evidence/compound-dopesheet.html). Full Region controls/row styling, compound Graph/Deform hierarchy, general Tree mapping, Shift/ripple and broader Offset domains, marquee, Lock/Sync, unsupported timeline editing and clip mixing remain. See [leaf scope](slices/leaf-clipboard.md). See [group scope](slices/grouped-clipboard.md) and [ordinary timing](slices/multi-owner-timeline.md) |
-| Cycle Offset (bounded Bone tracks) | Closed inner loops preserve outside keys (December 2); native controls plus shared Session/planner, requested-seed mappings, actual-anchor hit mask and two MCP tools; same/shrinking/expanding cohort origins, reset and fixed previews | Native dc60 candidate02 passes fast Offset/retime, mixed one-Undo, same-Bone pending/cancel/Save, bounds, minimum controls and exact fresh recovery. MCP15 blank/97-command replay is whole-Document/pose exact and save-byte-identical; native68126 passes364 runtime poses at0.001. Source engine16/MCP6unit2stdio/Desktop15 and retained local gates pass. December 2 adds reference Stepped/negative/full-period controls and native closed inner-loop interaction; outside-seed inference, non-Linear outgoing end curves, open/non-Bone tracks, Shift/ripple/Adjust, editable Current/styling, general marquee/Graph, canonical unmerge and broader history/context remain open. See [scope](slices/cycle-offset.md), [native evidence](evidence/cycle-offset-ui.json) and [foundation evidence](evidence/cycle-offset.json) |
+| Cycle Offset (bounded Bone tracks) | December 2 adds nonlinear inner-loop tangents, action-wide outside-seed fallback, sparse anchor lineage and retained global context; shared Session/planner, requested-seed mappings, generated-seam mask and two unchanged MCP tools | Installed 4.3.26 controls use nine original clips, including mixed outside/inside seeds, sparse wrapping, exact final-anchor identity and unequal-endpoint refusal. Focused engine41/Desktop18/MCP6unit4stdio and local source gates pass. Bounded native nonlinear, outside/repeat and real Cmd mixed-selection controls pass, with exact one-step history and Save/fresh-process recovery; native/reference maximum errors are 1.1649169920247e−5, 4.768371586e−8 and 1.9799804676e−6 respectively, below 0.0001. New nine-clip result passes 468 runtime poses at 0.001. See the [current receipt](evidence/cycle-offset-domains/receipt.json). Historical dc60/68126 and MCP15 proofs retain their separate November scope. Open/non-Bone tracks, degenerate/nonfinite tangents, Shift/ripple/Adjust, editable Current/styling, general marquee/Graph, canonical dense unmerge, broader history/context, live desktop MCP and hosted CI/main remain open. See [scope](slices/cycle-offset.md), [historical native evidence](evidence/cycle-offset-ui.json) and [foundation evidence](evidence/cycle-offset.json) |
 | Rig/artwork authoring | Add child bones, rename bones/slots; fresh MCP root-only projects and append-only slot/region/weighted mesh creation through shared commands | Desktop image import/attachment creation and freeform topology remain; stable IDs required before delete/reparent. See [tutorial reconstruction](slices/training-recreation.md) |
 | IK constraints | Bounded one-/two-bone normal IK, animated targets, authored/applied separation, Setup Mix/Positive/target/Rename; keyed Mix/Positive in grouped Dopesheet rows with typed retiming/clipboard and shared pending poses (native9) | [Phase A](slices/ik-design.md), [animated IK review](IK_ANIMATION_REVIEW.md); raw curve precision, creation, transformed chains, interactive review and exact installed UI remain gates |
 | Nested IK chains and child offsets | Leg-then-toe style chains solve sequentially in list order (either order); two-bone children may sit off the parent axis | Original Chain Lab and offset variants match the external runtime in forward and reversed order; a 62-bone game rig with 6 IK and 16 physics constraints round-trips with matching poses |

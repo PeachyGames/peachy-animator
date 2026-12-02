@@ -1,12 +1,21 @@
 # Peachy Animator
 
-December 2 continuation: closed inner-loop Cycle Offset preserves raw outside
-keys, masks outside hits and returns inner-only receipts. See
-`docs/slices/cycle-offset.md` and `docs/evidence/cycle-offset-domains/receipt.json`.
-Outside-seed range inference and nonlinear outgoing end curves remain explicit
-gates. `docs/NEXT-RUN.md` records the resumed branch and next calibration.
+December 2 continuation from `704ed31`: Cycle Offset now supports nonlinear
+inner-loop transitions and genuine outside-key seeds. Any outside seed switches
+the whole action to 0..animation duration, including sparse equal-ended tracks;
+the same visible range retains that global context after reselection inside.
+Generated seams remain unselectable and phase zero restores raw originals.
+Adjacent Bezier controls follow the calibrated seam tangent; outside key times
+and values stay fixed for an inner-loop action. See `docs/slices/cycle-offset.md`
+and `docs/evidence/cycle-offset-domains/receipt.json`. Bounded native acceptance
+passes nonlinear, repeated outside-seed and mixed-selection controls, exact
+one-step Undo/Redo and Save/fresh-process recovery. The nine-clip native result
+passes 468 external-runtime poses at 0.001. Focused checks pass engine41/
+Desktop18/MCP6unit4stdio and the local format/Clippy/build/architecture gates.
+All owned reference/native processes are closed. Native v23 /64 commands /25 MCP
+tools remain unchanged; `docs/NEXT-RUN.md` records the remaining parity gates.
 
-Current Cycle Offset checkpoint: native v23 /64 commands /25 MCP tools. Bounded
+Historical November 16 Cycle Offset checkpoint: native v23 /64 commands /25 MCP tools. Bounded
 native controls, exact requested-key mappings, generated-seam filtering and reset
 are accepted on Desktop dc60e423…b2998, including the fast release repair.
 UI15/engine16/MCP6unit2stdio and final local checks pass. Actual15-request blank

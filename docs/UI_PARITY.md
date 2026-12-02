@@ -1,15 +1,47 @@
 # Spine workspace and interaction parity
 
-## Closed inner-loop Offset — December 2, 2026
+## Nonlinear transitions and outside selection — December 2, 2026
 
-The existing Loop Start/End controls now accept a closed inner loop while keys
-outside it remain unchanged. The shared mask excludes outside keys from Offset
-hits/selection; receipts retain only mapped inner seeds. Other timeline modes
-keep their existing behavior. Outside-seed full-track inference and nonlinear
-outgoing end transitions remain open. Current native checks and their exact
-limits are in the [review](evidence/cycle-offset-domains/index.html) and
-[receipt](evidence/cycle-offset-domains/receipt.json). The November section below
-retains its historical evidence and counts.
+The continuation from `704ed31` keeps the existing Offset and Loop Start/End
+controls. Genuine keys outside those visible bounds are eligible for Offset
+selection. One outside seed switches all selected Bone/property tracks to the
+full animation duration; selecting inside again with the same visible bounds
+retains that context. The query mask itself does not choose a global range.
+Only requested genuine seeds follow their mappings; generated seams remain
+unselectable before cohort recapture. For sparse tracks, an authored last key
+landing exactly at the global end stays selected there, rather than at its fake
+start seam.
+
+Inner-loop actions preserve outside key times/values while rebuilding adjacent
+Bezier tangents. The prefix's far-left and closing transition's existing
+far-right controls are retained; the near controls follow the new seam tangent.
+The closing curve kind follows the new loop-start curve, with calibrated defaults
+when the old outgoing curve was Linear/Stepped. Equal source endpoint values are
+still required. Phase-zero restoration, pending edits, fixed-base preview,
+Escape cancellation and one-step history use the shared Session boundary.
+
+Installed 4.3.26 black-box controls use nine original clips. New workspace-event
+coverage passes 18 cases, including actual mixed outside/inside clicks and
+nonlinear preview/history; engine41/MCP6unit4stdio and the local source gates
+also pass. Actual Peachy native nonlinear +.5 input, Undo/Redo and Save match the
+installed export's authored keys/handles within 1.1649169920247e−5. The native outside
+key at 0, +.4, followed by the same key at .4, +.1, retains effective 0..2 while
+requested bounds stay .25..1.25: six sparse keys become seven, with a fake seam
+at 0 and genuine end at 2. One-step Undo/Redo is exact. Real Cmd selection of the
+outside driver key at 0 plus inside follower at .65, then +.2, gives both tracks
+0..2 and exactly two mapped selected targets.
+The two outside controls match installed data within 4.768371586e−8 and
+1.9799804676e−6 respectively; all native comparisons use the 0.0001 bound.
+
+Save/fresh-process recovery restores the complete typed Document with one image
+and no Undo/Redo, dirty state, Offset memory or pending edits. The
+[editable nine-clip result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes 468 runtime poses at 0.001; all owned reference/native processes are closed.
+See the [review](evidence/cycle-offset-domains/index.html) and
+[receipt](evidence/cycle-offset-domains/receipt.json). Other timeline families,
+degenerate/nonfinite tangent solutions, complete marquee/Graph and visual parity,
+the live desktop MCP bridge and hosted CI/main integration remain open. The
+November section below retains its historical evidence and counts.
 
 ## Bounded native Cycle Offset — November 16, 2026
 

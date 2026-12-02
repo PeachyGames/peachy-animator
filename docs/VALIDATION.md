@@ -1,6 +1,45 @@
 # First-slice validation — November 5, 2026
 
-## Closed inner-loop Offset — December 2, 2026
+## Nonlinear transitions and outside seeds — December 2, 2026
+
+The continuation starts at `704ed31`. Final focused verification passes
+41 engine, 18 desktop workspace-event, six MCP unit and four actual-stdio tests,
+with at most two workers, plus formatting, all-target Clippy, workspace build and
+seven architecture checks. Actual Peachy native acceptance passes all three
+bounded controls below, at the unchanged 0.0001 installed-reference bound:
+
+| Control | Accepted native behavior | Maximum reference error |
+| --- | --- | --- |
+| Nonlinear inner loop +.5 | Authored keys/Bezier handles, exact one-step Undo/Redo and Save | 1.1649169920247e−5 |
+| Outside key at 0, +.4, then same key at .4, +.1 | Requested .25..1.25 retains effective 0..2; six keys without bounds become seven, fake seam at 0/genuine end at 2; exact one-step Undo/Redo | 4.768371586e−8 |
+| Actual Cmd mixed selection, outside driver key at 0 + inside follower at .65, +.2 | Both tracks use 0..2 and exactly two mapped targets stay selected | 1.9799804676e−6 |
+
+Save/fresh-process recovery matches the complete typed Document, with one image
+and no Undo/Redo, dirty state, Offset memory or pending edits. All owned reference/
+native processes are closed. The
+[new editable result](../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes nine clips ×52 external Spine runtime samples: **468 poses at 0.001**.
+Maximum world error is **1.948218692859882e−5** and Region error is
+**1.52587890625e−5**. This original Region fixture adds no mesh/private-asset or
+full UI coverage. See the [current receipt](evidence/cycle-offset-domains/receipt.json)
+and [review](evidence/cycle-offset-domains/index.html).
+
+Installed Spine 4.3.26 controls now use nine original fixture clips. Accepted
+reference observations include nonlinear incoming/outgoing tangents, mixed-seed
+global fallback, sparse +24/+30/+36-frame moves, a genuine final anchor at
+Frame120, and atomic refusal for unequal source endpoint values. Interrupted or
+unexecuted trials are excluded. Source checks cover retained fallback after
+inside reselection, query-only range stability, generated-seam exclusion before
+recapture, global-duration staleness, phase-zero raw restoration and pending/
+preview/history protection. Sampling/control-point goldens retain the calibrated
+0.0001 approximation bound; they do not claim exact cubic inversion or full UI
+parity. No new full suite, canceled female-pose run or hosted-CI result is claimed.
+The [original reference baseline](evidence/cycle-offset-domains/reference-transition-baseline.spine)
+and [accepted result controls](evidence/cycle-offset-domains/reference-transition-results.spine)
+are retained alongside the receipt; the earlier inner-loop result below remains
+a separate historical regression.
+
+## Earlier closed inner-loop checkpoint — December 2, 2026
 
 The resumed branch passes 22 focused engine, 16 native-workspace event, six MCP
 unit and three actual-stdio tests (47 total), with at most two workers. Formatting,
@@ -19,8 +58,9 @@ maximum world error is 0.00001547993635142575 and Region error is
 0.0000152587890625. The edited inner-loop clip's maximum world error is
 0.000011085684093359305. This is the original seven-bone/one-image Region fixture,
 not new mesh/private-asset coverage or full UI parity. See the
-[review](evidence/cycle-offset-domains/index.html) and
-[receipt](evidence/cycle-offset-domains/receipt.json).
+[current review](evidence/cycle-offset-domains/index.html) and
+[receipt](evidence/cycle-offset-domains/receipt.json), whose history distinguishes
+this earlier four-clip result from the new continuation.
 
 ## Native Cycle Offset and selection mappings — November 16, 2026
 

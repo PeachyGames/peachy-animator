@@ -7,6 +7,8 @@ mod commands;
 mod constraint_effects;
 mod curve_editing;
 mod cycle_offset;
+mod cycle_offset_sparse;
+mod cycle_offset_transition;
 mod deform_authoring;
 mod draw_order_authoring;
 mod ghosting;
@@ -142,6 +144,8 @@ mod creation_tests;
 mod curve_action_tests;
 #[cfg(test)]
 mod curve_target_tests;
+#[cfg(test)]
+mod cycle_offset_outside_tests;
 #[cfg(test)]
 mod cycle_offset_tests;
 #[cfg(test)]

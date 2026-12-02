@@ -1,12 +1,23 @@
 # Peachy Animator
 
-December 2: resumed the authoring branch with closed inner-loop Cycle Offset.
-An explicit loop can sit inside a longer Bone scalar track while preserving
-outside keys. See the [current review](docs/evidence/cycle-offset-domains/index.html),
+December 2: continued from `704ed31` with nonlinear inner-loop transitions and
+outside-key selection. A genuine seed outside the visible bounds switches every
+selected track to the full animation range. Sparse equal-ended tracks retain
+their authored anchors; generated seams stay unselectable. Inner-loop actions
+retain outside key times/values and reconstruct adjacent Bezier tangents.
+Focused checks pass engine41/Desktop18/MCP6unit4stdio plus the local source gates.
+Native nonlinear, repeated outside-seed and mixed-selection controls pass with
+exact one-step Undo/Redo and Save/fresh-process recovery. The
+[editable nine-clip result](examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes 468 external-runtime poses at 0.001; all owned reference/native processes
+are closed. Native v23 /64 commands /25 MCP tools are unchanged. See the
+[current review](docs/evidence/cycle-offset-domains/index.html),
 [verification](docs/evidence/cycle-offset-domains/receipt.json) and
-[remaining scope](docs/slices/cycle-offset.md#closed-inner-loops--december-2-2026).
+[current scope](docs/slices/cycle-offset.md#nonlinear-transitions-and-outside-seeds--december-2-2026).
+Broader timeline families, complete UI parity, the live desktop MCP bridge and
+hosted CI/main integration remain open.
 
-The current **bounded cycle Offset native/MCP checkpoint is verified**: native **v23 /64
+The historical **November 16 bounded cycle Offset native/MCP checkpoint is verified**: native **v23 /64
 commands /25 MCP tools**. `offset_animation_keys` uses exact key seeds to offset
 whole closed Bone/property tracks; `reset_cycle_offset_memory` explicitly clears
 its transient cache. The same affected set preserves originals, shrinking keeps
@@ -18,8 +29,8 @@ replay constructs the 97-command lab from blank and reproduces the native whole
 Document, pending authored/applied/world pose and byte-identical Save. That
 [native result](examples/peach-bot/cycle-offset-native-result.peachy) passes 364
 external-runtime poses at unchanged 0.001 tolerance. All owned processes are closed.
-Shift/ripple, other timeline families, outside-loop tracks, broader selection/
-history rules and the live desktop bridge remain open.
+At that checkpoint, Shift/ripple, other timeline families, outside-loop tracks,
+broader selection/history rules and the live desktop bridge remained open.
 
 The earlier 276-request foundation study and its `0316` authored result, and the
 32-request `050f` receipt/reset study, remain separate proofs.

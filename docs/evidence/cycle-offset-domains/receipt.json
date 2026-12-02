@@ -3,8 +3,8 @@
   "date": "2026-12-02",
   "owner": "codex-peachy-offset",
   "branch": "feat/training-deform-authoring",
-  "starting_commit": "6687cc2dc41b60ee027b9483edb235abb6580e20",
-  "purpose": "Closed inner-loop cycle offsets with exact outside key preservation",
+  "starting_commit": "704ed31afe00bcd137def390fa03c555932a8e80",
+  "purpose": "Nonlinear loop transition handles and outside-key full-animation range selection",
   "native_format": 23,
   "commands": 64,
   "mcp_tools": 25,
@@ -12,35 +12,40 @@
     {
       "check": "engine-offset",
       "exit_code": 0,
-      "result_lines": [
-        "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 428 filtered out; finished in 0.01s"
-      ]
+      "passed": 41,
+      "worker_limit": 2
     },
     {
       "check": "desktop-offset",
       "exit_code": 0,
       "result_lines": [
-        "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 403 filtered out; finished in 2.03s"
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 403 filtered out; finished in 2.22s"
       ]
     },
     {
       "check": "mcp-offset",
+      "status": "passed",
       "exit_code": 0,
+      "unit_passed": 6,
+      "stdio_passed": 4,
+      "worker_limit": 2,
+      "checked_utc": "2026-12-02T16:11:00.761836+00:00",
       "result_lines": [
         "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s",
         "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.62s"
-      ]
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.71s"
+      ],
+      "log": "mcp-offset.log",
+      "log_sha256": "847fff6ca5b8e03758318c9aa40da9cf9b70c96639ab182e8292a80548adbca8",
+      "correction": "Invalid explicit range guard uses negative start; outside positive seed now legitimately selects full clip"
     },
     {
       "check": "clippy",
-      "exit_code": 0,
-      "result_lines": []
+      "exit_code": 0
     },
     {
       "check": "build",
-      "exit_code": 0,
-      "result_lines": []
+      "exit_code": 0
     },
     {
       "check": "fmt",
@@ -48,305 +53,1162 @@
     },
     {
       "check": "architecture",
-      "exit_code": 0,
-      "crates": 7
+      "exit_code": 0
     }
   ],
   "focused_tests": {
-    "engine": 22,
-    "desktop": 16,
+    "engine": 41,
+    "desktop": 18,
     "mcp_unit": 6,
-    "mcp_stdio": 3,
-    "total": 47,
+    "mcp_stdio": 4,
+    "total": 69,
     "workers": 2
   },
   "native_reference": {
     "reference": "Installed Spine 4.3.26",
     "fps": 60,
-    "source_sha256": "fc402228422c7b413c940b12a9d1a7902dafda8f01191599acc3a0a22401ff42",
+    "source_sha256": "0eec3f46f8ee139d0fcefe9f9deae8162dfb7c3b37d72414a04caec6c41480c6",
+    "original_public_fixture": true,
     "observations": [
       {
-        "case": "stepped-plus36",
-        "clip": "cycle_03_descending_and_stepped",
-        "delta_seconds": 0.6,
-        "visible_loop_seconds": [
-          0,
-          1
-        ],
-        "export_sha256": "0148644e4ecc4294aed880b8088d0b8eaf445769208480000cf4fe343d7fd012",
-        "driver": {
-          "translatey": [
-            {
-              "value": 36,
-              "curve": "stepped"
-            },
-            {
-              "time": 0.2,
-              "value": -16
-            },
-            {
-              "time": 0.6,
-              "value": 8
-            },
-            {
-              "time": 0.8,
-              "value": 36,
-              "curve": "stepped"
-            },
-            {
-              "time": 1,
-              "value": 36
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "out-bezier-plus12",
+        "clip": "01_out_bezier",
+        "export_sha256": "d9345e202e37ba95bc14918c7d2a434774a8963b2c630c18b6c63e17edc9495f",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101
+              },
+              {
+                "time": 0.25,
+                "value": -9.33333
+              },
+              {
+                "time": 0.45,
+                "value": 8
+              },
+              {
+                "time": 0.7,
+                "value": 30
+              },
+              {
+                "time": 1.15,
+                "value": -18
+              },
+              {
+                "time": 1.25,
+                "value": -9.33333
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
       },
       {
-        "case": "stepped-plus24",
-        "clip": "cycle_03_descending_and_stepped",
-        "delta_seconds": 0.4,
-        "visible_loop_seconds": [
-          0,
-          1
-        ],
-        "export_sha256": "e14bf38733f1891693487b1b81251c1bcc72015f707c58868c1e30da7139207a",
-        "driver": {
-          "translatey": [
-            {
-              "value": -16
-            },
-            {
-              "time": 0.4,
-              "value": 8
-            },
-            {
-              "time": 0.6,
-              "value": 36,
-              "curve": "stepped"
-            },
-            {
-              "time": 1,
-              "value": -16
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "out-step-plus12",
+        "clip": "02_out_step",
+        "export_sha256": "1c49d3d97e39db137628e53a06f71a828012e42347d9fb8d168531db52809535",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101
+              },
+              {
+                "time": 0.25,
+                "value": -9.33333
+              },
+              {
+                "time": 0.45,
+                "value": 8
+              },
+              {
+                "time": 0.7,
+                "value": 30
+              },
+              {
+                "time": 1.15,
+                "value": -18
+              },
+              {
+                "time": 1.25,
+                "value": -9.33333
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
       },
       {
-        "case": "stepped-minus12",
-        "clip": "cycle_03_descending_and_stepped",
-        "delta_seconds": -0.2,
-        "visible_loop_seconds": [
-          0,
-          1
-        ],
-        "export_sha256": "dc23445b6010dc5730ba27aa7536275f4d6b32cd1045c0c8556fe3ee8c8dce50",
-        "driver": {
-          "translatey": [
-            {
-              "value": 36,
-              "curve": "stepped"
-            },
-            {
-              "time": 0.4,
-              "value": -16
-            },
-            {
-              "time": 0.8,
-              "value": 8
-            },
-            {
-              "time": 1,
-              "value": 36
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "in-out-plus12",
+        "clip": "03_in_out_bezier",
+        "export_sha256": "bb32dfc1b77fac2b429ebca32ac2d3eea03b25ce1aacfd26ed46e785d3144358",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": [
+                  0.03,
+                  130,
+                  0.16666667,
+                  -9.33333
+                ]
+              },
+              {
+                "time": 0.25,
+                "value": -9.33333
+              },
+              {
+                "time": 0.45,
+                "value": 8
+              },
+              {
+                "time": 0.7,
+                "value": 30
+              },
+              {
+                "time": 1.15,
+                "value": -18
+              },
+              {
+                "time": 1.25,
+                "value": -9.33333
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
       },
       {
-        "case": "stepped-plus60",
-        "clip": "cycle_03_descending_and_stepped",
-        "delta_seconds": 1,
-        "visible_loop_seconds": [
-          0,
-          1
-        ],
-        "export_sha256": "e428e3fee7a6f27f1573ec2baa1f45678543b697aaf65917ae16ecee948f7a72",
-        "driver": {
-          "translatey": [
-            {
-              "value": 8
-            },
-            {
-              "time": 0.2,
-              "value": 36,
-              "curve": "stepped"
-            },
-            {
-              "time": 0.6,
-              "value": -16
-            },
-            {
-              "time": 1,
-              "value": 8
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "outside-extent-plus24",
+        "clip": "04_outside_extent",
+        "export_sha256": "4d0696a637fd9a1669e728cc5cd960e05b2a7f790af70d67261d6550201fab12",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "time": 0.4,
+                "value": 101
+              },
+              {
+                "time": 0.65,
+                "value": 8
+              },
+              {
+                "time": 0.9,
+                "value": 30
+              },
+              {
+                "time": 1.35,
+                "value": -18
+              },
+              {
+                "time": 1.65,
+                "value": 8
+              },
+              {
+                "time": 1.9,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
       },
       {
-        "case": "nonzero-positioned-plus12",
-        "clip": "cycle_04_nonzero_loop_bounds",
-        "delta_seconds": 0.2,
-        "visible_loop_seconds": [
-          0.25,
-          1.25
-        ],
-        "export_sha256": "53929bc8cf10c7b8173ad61fe5c99e76c8ebb1aa6756715f2ad9b4bf7c7e55b2",
-        "driver": {
-          "translatey": [
-            {
-              "value": 101
-            },
-            {
-              "time": 0.25,
-              "value": -9.33333
-            },
-            {
-              "time": 0.45,
-              "value": 8
-            },
-            {
-              "time": 0.7,
-              "value": 30
-            },
-            {
-              "time": 1.15,
-              "value": -18
-            },
-            {
-              "time": 1.25,
-              "value": -9.33333
-            },
-            {
-              "time": 1.5,
-              "value": 101
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "outside-extent-repeat6",
+        "clip": "04_outside_extent",
+        "export_sha256": "673d362c6850d7055fdcd5111f70b4c56dc5393eb3ce4207c2a104d410cbba18",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": "stepped"
+              },
+              {
+                "time": 0.5,
+                "value": 101
+              },
+              {
+                "time": 0.75,
+                "value": 8
+              },
+              {
+                "time": 1,
+                "value": 30
+              },
+              {
+                "time": 1.45,
+                "value": -18
+              },
+              {
+                "time": 1.75,
+                "value": 8
+              },
+              {
+                "time": 2,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
       },
       {
-        "case": "outside-plus12",
-        "clip": "cycle_04_nonzero_loop_bounds",
-        "delta_seconds": 0.2,
-        "visible_loop_seconds": [
-          0.25,
-          1.25
-        ],
-        "export_sha256": "b9c87ed3b602be611ddc0a67859a6278f03e3f7fd28633ec54e51c78616d2355",
-        "driver": {
-          "translatey": [
-            {
-              "value": 26.600027
-            },
-            {
-              "time": 0.2,
-              "value": 101
-            },
-            {
-              "time": 0.45,
-              "value": 8
-            },
-            {
-              "time": 0.7,
-              "value": 30
-            },
-            {
-              "time": 1.15,
-              "value": -18
-            },
-            {
-              "time": 1.45,
-              "value": 8
-            },
-            {
-              "time": 1.5,
-              "value": 26.600027
-            }
-          ]
-        },
-        "follower_unchanged": true
+        "case": "mixed-plus12",
+        "clip": "05_mixed_extent",
+        "export_sha256": "b6531bc10660b60d2fa2ab9304d34a01b3fa01a0241e98e9fb21a5daafacebec",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "time": 0.2,
+                "value": 101
+              },
+              {
+                "time": 0.45,
+                "value": 8
+              },
+              {
+                "time": 0.7,
+                "value": 30
+              },
+              {
+                "time": 1.15,
+                "value": -18
+              },
+              {
+                "time": 1.45,
+                "value": 8
+              },
+              {
+                "time": 1.7,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -70.06666
+              },
+              {
+                "time": 0.2,
+                "value": -101
+              },
+              {
+                "time": 0.45,
+                "value": 15
+              },
+              {
+                "time": 0.85,
+                "value": -35
+              },
+              {
+                "time": 1.25,
+                "value": 45
+              },
+              {
+                "time": 1.45,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -70.06666
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "nonzero-plus12",
+        "clip": "06_outside_nonzero",
+        "export_sha256": "8cd172add25ebf632440e2fd3f8e9acf46585fdd011acad55f36fa434d0da347",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "time": 0.3,
+                "value": 101
+              },
+              {
+                "time": 0.45,
+                "value": 8
+              },
+              {
+                "time": 0.7,
+                "value": 30
+              },
+              {
+                "time": 1.15,
+                "value": -18
+              },
+              {
+                "time": 1.45,
+                "value": 8
+              },
+              {
+                "time": 1.8,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "outside-last-boundary",
+        "clip": "04_outside_extent",
+        "export_sha256": "673d362c6850d7055fdcd5111f70b4c56dc5393eb3ce4207c2a104d410cbba18",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": "stepped"
+              },
+              {
+                "time": 0.5,
+                "value": 101
+              },
+              {
+                "time": 0.75,
+                "value": 8
+              },
+              {
+                "time": 1,
+                "value": 30
+              },
+              {
+                "time": 1.45,
+                "value": -18
+              },
+              {
+                "time": 1.75,
+                "value": 8
+              },
+              {
+                "time": 2,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "outside-last-repeat6",
+        "clip": "04_outside_extent",
+        "export_sha256": "ee86de94f0146e2a076c75fdcdfb12bf0e5561b98c3489440d5997c06a2e09c0",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 63.79995
+              },
+              {
+                "time": 0.1,
+                "value": 101,
+                "curve": "stepped"
+              },
+              {
+                "time": 0.6,
+                "value": 101
+              },
+              {
+                "time": 0.85,
+                "value": 8
+              },
+              {
+                "time": 1.1,
+                "value": 30
+              },
+              {
+                "time": 1.55,
+                "value": -18
+              },
+              {
+                "time": 1.85,
+                "value": 8
+              },
+              {
+                "time": 2,
+                "value": 63.79995
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "open-plus12-complete",
+        "clip": "07_outside_open",
+        "export_sha256": "ee86de94f0146e2a076c75fdcdfb12bf0e5561b98c3489440d5997c06a2e09c0",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101
+              },
+              {
+                "time": 0.25,
+                "value": 8
+              },
+              {
+                "time": 0.5,
+                "value": 30
+              },
+              {
+                "time": 0.95,
+                "value": -18
+              },
+              {
+                "time": 1.25,
+                "value": 8
+              },
+              {
+                "time": 1.5,
+                "value": 202
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 2,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "anchor-plus18",
+        "clip": "08_inner_bezier_anchor",
+        "export_sha256": "9a2888d618a60a03e4cbeea20707c14556f3a7e6083aa8b2bfa0710b3454a242",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": [
+                  0.03,
+                  130,
+                  0.16666667,
+                  -18
+                ]
+              },
+              {
+                "time": 0.25,
+                "value": -18
+              },
+              {
+                "time": 0.55,
+                "value": 8
+              },
+              {
+                "time": 0.8,
+                "value": 30,
+                "curve": [
+                  0.88,
+                  42,
+                  1.1,
+                  -10
+                ]
+              },
+              {
+                "time": 1.25,
+                "value": -18
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "curved-seam-plus30",
+        "clip": "09_inner_bezier_seam",
+        "export_sha256": "1884f3edf2e174fc45c36c36c4ea5dbe0e4dc6600b4ad6ae39737838b0a030b6",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": [
+                  0.03,
+                  130,
+                  0.16666667,
+                  18.02382
+                ]
+              },
+              {
+                "time": 0.25,
+                "value": 5.784454,
+                "curve": [
+                  0.319986,
+                  -4.494553,
+                  0.3905,
+                  -14.826667
+                ]
+              },
+              {
+                "time": 0.45,
+                "value": -18
+              },
+              {
+                "time": 0.75,
+                "value": 8
+              },
+              {
+                "time": 1,
+                "value": 30,
+                "curve": [
+                  1.0482668,
+                  37.24,
+                  1.147495,
+                  21.418915
+                ]
+              },
+              {
+                "time": 1.25,
+                "value": 5.784454,
+                "curve": [
+                  1.3333334,
+                  -6.925854,
+                  1.45,
+                  65
+                ]
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "linear-neighbor-curved-seam",
+        "clip": "09_inner_bezier_seam",
+        "export_sha256": "6d94b9b75129523f94e9edfd79ef4b3d18831cd4454b83b79c6692ac4ba3a1d4",
+        "bone_timelines": {
+          "driver": {
+            "translatey": [
+              {
+                "value": 101,
+                "curve": [
+                  0.03,
+                  130,
+                  0.16666667,
+                  18.02382
+                ]
+              },
+              {
+                "time": 0.25,
+                "value": 5.784454,
+                "curve": [
+                  0.319986,
+                  -4.494553,
+                  0.3905,
+                  -14.826667
+                ]
+              },
+              {
+                "time": 0.45,
+                "value": -18
+              },
+              {
+                "time": 0.75,
+                "value": 8
+              },
+              {
+                "time": 1,
+                "value": 30,
+                "curve": [
+                  1.0482668,
+                  37.24,
+                  1.147495,
+                  21.418915
+                ]
+              },
+              {
+                "time": 1.25,
+                "value": 5.784454,
+                "curve": [
+                  1.3333334,
+                  -6.925854,
+                  1.4166666,
+                  101
+                ]
+              },
+              {
+                "time": 1.5,
+                "value": 101
+              }
+            ]
+          },
+          "follower": {
+            "rotate": [
+              {
+                "value": -101
+              },
+              {
+                "time": 0.25,
+                "value": 15
+              },
+              {
+                "time": 0.65,
+                "value": -35
+              },
+              {
+                "time": 1.05,
+                "value": 45
+              },
+              {
+                "time": 1.25,
+                "value": 15
+              },
+              {
+                "time": 1.5,
+                "value": -101
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "comparison_tolerance": 0.0001,
+    "accepted_application_comparisons": [
+      {
+        "clip": "09_inner_bezier_seam",
+        "reference": "curved-seam-plus30",
+        "max_abs_error": 1.1649169920247004e-05,
+        "tolerance": 0.0001
+      },
+      {
+        "clip": "04_outside_extent",
+        "reference": "outside-extent-repeat6",
+        "max_abs_error": 4.768371586472142e-08,
+        "tolerance": 0.0001
+      },
+      {
+        "clip": "05_mixed_extent",
+        "reference": "mixed-plus12",
+        "max_abs_error": 1.9799804675812993e-06,
+        "tolerance": 0.0001
+      }
+    ],
+    "refusal": "07_outside_open: first and last values must match; completed attempt exported unchanged",
+    "excluded_attempts": "Foreground-interrupted attempts and the interrupted linear-neighbor baseline export are excluded. The final linear-neighbor edit/export completed; that case explicitly replaces the original outgoing curve with Linear.",
+    "source_projects": [
+      {
+        "path": "docs/evidence/cycle-offset-domains/reference-transition-baseline.spine",
+        "sha256": "89ef79bfc0bda7d2eb8206fe946f67930f6aa292ab96b65235ec33cdd4101527",
+        "purpose": "Original nine-clip native import, before editing"
+      },
+      {
+        "path": "docs/evidence/cycle-offset-domains/reference-transition-results.spine",
+        "sha256": "aa11891d686ec509339dd34403bb85dcde337dba780481634ad710a5dc2ba6a2",
+        "purpose": "Latest native reference control state; clip09 uses the measured Linear-neighbor override"
       }
     ]
   },
   "native_application": {
-    "sha256": "cffc61fad288e2359e7e298c6bd408024a3469cce95a9b9bf6f594e7c4be7e72",
-    "bounds_seconds": [
+    "sha256": "3abf615c03eb4a27f56c96430861470479ab26feba4c79b4e69681a04a2def55",
+    "visible_loop_seconds": [
       0.25,
       1.25
     ],
-    "selected_seed_seconds": 0.5,
-    "movement_seconds": 0.2,
-    "outside_keys_exact": true,
-    "one_step_undo_redo": true,
-    "saved_typed_document_exact": true,
-    "fresh_process_document_exact": true,
+    "nonlinear": {
+      "clip": 8,
+      "delta": 0.5,
+      "one_step_undo_redo": true,
+      "comparison_max_error": 1.1649169920247004e-05,
+      "selection_after_drag": [
+        {
+          "bone": 2,
+          "property": "y",
+          "time": 1.0,
+          "type": "bone"
+        }
+      ]
+    },
+    "outside": {
+      "clip": 3,
+      "deltas": [
+        0.4,
+        0.1
+      ],
+      "effective_range": [
+        0,
+        2
+      ],
+      "requested_range": [
+        0.25,
+        1.25
+      ],
+      "first_key_count": 6,
+      "repeated_key_count": 7,
+      "generated_start_unselectable": true,
+      "authored_last_anchor_at_end": true,
+      "one_step_undo_redo": true
+    },
+    "mixed": {
+      "clip": 4,
+      "delta": 0.2,
+      "original_seeds": [
+        0,
+        0.65
+      ],
+      "selected_targets": [
+        {
+          "bone": 2,
+          "property": "y",
+          "time": 0.20000000298023224,
+          "type": "bone"
+        },
+        {
+          "bone": 4,
+          "property": "rotation",
+          "time": 0.8499999642372131,
+          "type": "bone"
+        }
+      ],
+      "both_effective_ranges": [
+        0,
+        2
+      ]
+    },
+    "save_fresh_process_typed_document_exact": true,
     "fresh_history_memory_pending_empty": true,
     "image_count": 1,
-    "capture_sha256": "830ea086df9a9a34a17051429a0c242d1d69ac425e23b1a04c7e5b1447b6a5da",
-    "manual_fit": true,
-    "tree_filtered": true,
     "inner_size": [
       1500,
       948
     ],
-    "owned_processes_closed": true
+    "selected_captures": [
+      {
+        "case": "nonlinear-saved",
+        "sha256": "bda67418b417e1c830a3fb81c70b1b934187c8237ef7d9bae379096b9e586a05"
+      },
+      {
+        "case": "after-mixed",
+        "sha256": "323d2e6198bb5a761c28a34e618e3caa254b047b09e335a4db52f1a8dd3ac9fe"
+      }
+    ],
+    "owned_processes_closed": true,
+    "sessions": [
+      {
+        "owner": "codex-peachy-offset",
+        "pid": 64805,
+        "processIdentity": "Wed Dec  2 10:12:10 2026     /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/target/debug/peachy-animator /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/cycle-offset-transitions-native.peachy --capture /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/captures/start.png",
+        "source": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/cycle-offset-transitions-native.peachy",
+        "captureDirectory": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/captures",
+        "capturePrefix": "peachy-transitions",
+        "closed": true,
+        "closeMethod": "ExactPID NSRunningApplication.terminate"
+      },
+      {
+        "owner": "codex-peachy-offset",
+        "pid": 72605,
+        "processIdentity": "Wed Dec  2 10:16:15 2026     /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/target/debug/peachy-animator /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/cycle-offset-transitions-native.peachy --capture /Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/reopen-captures/start.png",
+        "source": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/cycle-offset-transitions-native.peachy",
+        "captureDirectory": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202/native/reopen-captures",
+        "capturePrefix": "peachy-transitions-reopen",
+        "closed": true,
+        "closeMethod": "ExactPID NSRunningApplication.terminate"
+      }
+    ]
   },
   "runtime": {
-    "poses": 208,
-    "clips": 4,
+    "poses": 468,
+    "clips": 9,
     "tolerance": 0.001,
-    "max_world_error": 1.547993635142575e-05,
+    "max_world_error": 1.948218692859882e-05,
     "max_region_error": 1.52587890625e-05,
     "private_assets": false
   },
   "example": {
-    "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
-    "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
+    "path": "examples/peach-bot/cycle-offset-transitions-native.peachy",
+    "sha256": "c771f55b81393f1d859b907d7074b1848ca328d993f2150fa75091ccd96354c1"
+  },
+  "previous_checkpoint": {
+    "commit": "917d78f",
+    "purpose": "Closed inner-loop cycle offsets with exact outside key preservation",
+    "focused_tests": 47,
+    "runtime_poses": 208,
+    "fixture": {
+      "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
+      "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
+    }
   },
   "limits": [
-    "Bone scalar loops need exact equal-valued endpoint keys.",
-    "Non-Linear outgoing loop-end curves with later keys refuse.",
-    "Outside seeds refuse; native full-track range inference remains open.",
-    "Other timeline families and live desktop MCP bridge remain open.",
+    "Bone scalar tracks only; first and last values must match.",
+    "Inner ranges need explicit endpoint keys; held head/tail gaps are supported for the whole-animation range.",
+    "Degenerate/nonfinite projected tangents refuse atomically.",
+    "Other timeline families, complete UI parity and live desktop MCP bridge remain open.",
     "Hosted CI and main integration remain open."
   ],
   "temporary_outputs": {
     "owner": "codex-peachy-offset",
-    "purpose": "Native reference/application captures and focused Rust verification",
-    "path": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-domains-20261202",
+    "path": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202",
     "budget_bytes": 3000000000,
-    "end_condition": "Verified local feature commit and current review retained; staging retired"
+    "end_condition": "Verified checkpoint and current review retained; retire staging and build target"
   },
   "disposable_paths": [
-    "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-domains-20261202"
+    "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-transitions-20261202"
   ],
   "retained_dependencies": [
     {
       "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/docs/evidence/cycle-offset-domains",
-      "end_condition": "Retire when superseded by the next accepted cycle-offset review"
+      "end_condition": "Current benchmark/review until superseded by accepted Cycle Offset evidence"
+    },
+    {
+      "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/examples/peach-bot/cycle-offset-transitions-native.peachy",
+      "end_condition": "Editable original regression fixture until equivalent coverage supersedes it"
     },
     {
       "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/examples/peach-bot/cycle-offset-inner-loop-native.peachy",
-      "end_condition": "Retain as the editable original fixture while this feature needs regression/review coverage"
-    },
-    {
-      "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
-      "end_condition": "Retire when the next range-inference/outgoing-curve calibration supersedes this control"
+      "end_condition": "Prior Stepped/inner-loop regression fixture until equivalent coverage supersedes it"
     }
   ],
   "browser_handoff": {
+    "session": "peachy-transitions-review-04d972",
+    "profile": "/Users/chris/Development/2-Areas/ppg/qa-evidence/browser-profiles/peachy-transitions-review-04d972",
+    "pid": 77522,
+    "port": 9411,
+    "process_identities": {
+      "browser": {
+        "pid": 77522,
+        "uid": 501,
+        "started": "Wed Dec 2 10:20:55 2026",
+        "command": "/Users/chris/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --remote-debugging-address=127.0.0.1 --remote-debugging-port=9411 --no-first-run --no-default-browser-check --disable-session-crashed-bubble --disk-cache-size=134217728 --media-cache-size=33554432 --window-size=1200,900 --user-data-dir=/Users/chris/Development/2-Areas/ppg/qa-evidence/browser-profiles/peachy-transitions-review-04d972 about:blank"
+      },
+      "daemon": {
+        "pid": 77570,
+        "uid": 501,
+        "started": "Wed Dec 2 10:20:56 2026",
+        "command": "/Users/chris/.local/lib/node_modules/agent-browser/bin/agent-browser-darwin-arm64"
+      },
+      "watcher": {
+        "pid": 77627,
+        "uid": 501,
+        "started": "Wed Dec 2 10:20:57 2026",
+        "command": "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python -B /Users/chris/.local/share/ab-headed/lifecycle.py watch peachy-transitions-review-04d972 c5922be8c65a42a0b5edc192c905edff"
+      }
+    },
+    "title": "Peachy Animator \u2014 loop transitions and outside keys",
+    "loading": false,
+    "visible_window": true,
+    "exact_pid_activated": true,
+    "screenshot_inspected": true,
+    "screenshot_sha256": "c7db09e4364819c7d200c76f21b40d1b55b706cff4049ef9a8e64a0133cfa984",
+    "comparison_toggles_verified": true,
+    "pinned_version": "156.0.8078.4",
+    "mapped_executable_matches_pin": true,
+    "stale_clones_removed": [],
+    "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches"
+  },
+  "previous_browser_handoff": {
     "session": "peachy-offset-review-1e6244",
     "profile": "/Users/chris/Development/2-Areas/ppg/qa-evidence/browser-profiles/peachy-offset-review-1e6244",
     "pid": 74354,
@@ -360,12 +1222,8 @@
     "pinned_version": "156.0.8078.4",
     "mapped_executable_matches_pin": true,
     "stale_clones_removed": [],
-    "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches"
-  },
-  "reference_project": {
-    "path": "docs/evidence/cycle-offset-domains/reference-outside-seed.spine",
-    "sha256": "aeb11d0a868961cf245c9d9123f758608d569b645853f1b429c31baf97d78942",
-    "purpose": "Native outside-seed full-track control for the next range-inference and outgoing-curve calibration",
-    "end_condition": "Retire when those reference cases are superseded"
+    "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches",
+    "observed_closed": true,
+    "profile_preserved": true
   }
 }

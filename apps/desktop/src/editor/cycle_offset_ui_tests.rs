@@ -149,8 +149,238 @@ fn pending_and_redo(editor: &mut Editor) -> peachy_engine::PoseEdits {
     editor.session.pose_edits().clone()
 }
 
+fn extended_fixture() -> (Editor, egui::Context) {
+    let (mut editor, ctx) = fixture();
+    let mut doc = editor.session.document().clone();
+    for (track, points) in doc.animations[0].tracks.iter_mut().zip([
+        [
+            (0., 101.),
+            (0.25, 8.),
+            (0.5, 30.),
+            (0.95, -18.),
+            (1.25, 8.),
+            (1.5, 101.),
+        ],
+        [
+            (0., -101.),
+            (0.25, 15.),
+            (0.65, -35.),
+            (1.05, 45.),
+            (1.25, 15.),
+            (2., -101.),
+        ],
+    ]) {
+        track.keys = points
+            .into_iter()
+            .map(|(time, value)| Keyframe {
+                time,
+                value,
+                curve: Curve::Linear,
+            })
+            .collect();
+    }
+    editor.session = Session::new(doc).unwrap();
+    editor.session.set_skin(&editor.skin);
+    editor.key_selection = Default::default();
+    editor.invalidate_cycle_offset_mask();
+    editor
+        .cycle_offset
+        .bounds
+        .insert(0, [Some(0.25), Some(1.25)]);
+    settle(&mut editor, &ctx);
+    (editor, ctx)
+}
+
+fn absolute_curve(left: Keyframe, right: Keyframe, handles: [f32; 4]) -> Curve {
+    Curve::Bezier([
+        (handles[0] - left.time) / (right.time - left.time),
+        (handles[1] - left.value) / (right.value - left.value),
+        (handles[2] - left.time) / (right.time - left.time),
+        (handles[3] - left.value) / (right.value - left.value),
+    ])
+}
+
+fn absolute_controls(left: Keyframe, right: Keyframe) -> [f32; 4] {
+    let (handles, offset) = match left.curve {
+        Curve::Bezier(handles) => (handles, false),
+        Curve::BezierOffset(handles) => (handles, true),
+        _ => panic!("Expected a nonlinear loop transition"),
+    };
+    let value = |handle| {
+        left.value
+            + if offset {
+                handle
+            } else {
+                (right.value - left.value) * handle
+            }
+    };
+    [
+        left.time + (right.time - left.time) * handles[0],
+        value(handles[1]),
+        left.time + (right.time - left.time) * handles[2],
+        value(handles[3]),
+    ]
+}
+
 #[test]
-fn cycle_offset_ui_inner_loop_keeps_outside_keys_and_filters_their_hits() {
+fn cycle_offset_ui_outside_and_inside_seeds_share_global_range_and_commit_once() {
+    let (mut editor, ctx) = extended_fixture();
+    enable(&mut editor, &ctx);
+    click(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:0",
+        egui::Modifiers::NONE,
+    );
+    click(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:7:Rotation:2",
+        egui::Modifiers::COMMAND,
+    );
+    assert_eq!(
+        editor.key_selection.keys(),
+        &[seed(8, Property::Y, 0.), seed(7, Property::Rotation, 0.65)]
+    );
+    let pending = pending_and_redo(&mut editor);
+    let before = editor.session.document().clone();
+    let (_, held) = preview(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:0",
+        12.,
+        egui::Modifiers::NONE,
+    );
+    assert!(editor.error.is_none(), "{:?}", editor.error);
+    let receipt = editor.cycle_offset.receipt.as_ref().unwrap();
+    assert_eq!(receipt.phases.len(), 2);
+    assert!(
+        receipt
+            .phases
+            .iter()
+            .all(|phase| phase.range == peachy_engine::CycleOffsetRange { start: 0., end: 2. })
+    );
+    assert_eq!(receipt.keys.len(), 13);
+    assert_eq!(
+        receipt.boundary_keys,
+        [
+            seed(7, Property::Rotation, 0.),
+            seed(7, Property::Rotation, 2.)
+        ]
+    );
+    let mapped = receipt
+        .mappings
+        .iter()
+        .map(|mapping| mapping.target.clone().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(mapped.len(), 2);
+    assert_eq!(editor.key_selection.keys(), mapped);
+    assert!((mapped[0].time() - 0.2).abs() < 0.0001);
+    assert!((mapped[1].time() - 0.85).abs() < 0.0001);
+    let tracks = &editor.session.document().animations[0].tracks;
+    assert_eq!(tracks[0].keys.len(), 6);
+    assert!(
+        tracks[0]
+            .keys
+            .iter()
+            .all(|key| key.time > 0. && key.time < 2.)
+    );
+    assert_eq!(tracks[1].keys.len(), 7);
+    assert!((tracks[1].keys[0].value - -70.06666).abs() < 0.0001);
+    let diagnostic = editor.cycle_offset_diagnostic();
+    assert_eq!(
+        diagnostic["requestedRange"],
+        serde_json::json!({"start":0.25,"end":1.25})
+    );
+    assert_eq!(
+        diagnostic["effectiveRange"],
+        serde_json::json!({"start":0.,"end":2.})
+    );
+    assert_eq!(editor.session.pose_edits(), &pending);
+    pointer(&mut editor, &ctx, held, false, egui::Modifiers::NONE);
+    let after = editor.session.document().clone();
+    assert!(!editor.session.can_redo());
+    editor.undo();
+    assert_eq!(editor.session.document(), &before);
+    assert_eq!(editor.session.pose_edits(), &pending);
+    editor.redo();
+    assert_eq!(editor.session.document(), &after);
+    assert_eq!(editor.session.pose_edits(), &pending);
+}
+
+#[test]
+fn cycle_offset_ui_nonlinear_inner_loop_rebuilds_native_incoming_and_outgoing_tangents() {
+    let (mut editor, ctx) = extended_fixture();
+    let mut doc = editor.session.document().clone();
+    let keys = &mut doc.animations[0].tracks[0].keys;
+    keys[0].curve = absolute_curve(keys[0], keys[1], [0.03, 130., 0.19, -20.]);
+    keys[2].curve = absolute_curve(keys[2], keys[3], [0.58, 42., 0.8, -10.]);
+    keys[4].curve = absolute_curve(keys[4], keys[5], [1.3, 25., 1.45, 65.]);
+    editor.session = Session::new(doc.clone()).unwrap();
+    editor.session.set_skin(&editor.skin);
+    editor.key_selection = Default::default();
+    editor.invalidate_cycle_offset_mask();
+    settle(&mut editor, &ctx);
+    enable(&mut editor, &ctx);
+    click(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:2",
+        egui::Modifiers::NONE,
+    );
+    let (_, held) = preview(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:2",
+        30.,
+        egui::Modifiers::NONE,
+    );
+    assert!(editor.error.is_none(), "{:?}", editor.error);
+    let receipt = editor.cycle_offset.receipt.as_ref().unwrap();
+    assert_eq!(receipt.keys.len(), 5);
+    assert_eq!(
+        receipt.phases[0].range,
+        peachy_engine::CycleOffsetRange {
+            start: 0.25,
+            end: 1.25
+        }
+    );
+    assert!((receipt.phases[0].phase - 0.5).abs() < 0.000001);
+    assert_eq!(editor.key_selection.keys(), &[seed(8, Property::Y, 1.)]);
+    let keys = &editor.session.document().animations[0].tracks[0].keys;
+    assert_eq!(keys.len(), 7);
+    assert_eq!((keys[0].time, keys[0].value), (0., 101.));
+    assert_eq!((keys[6].time, keys[6].value), (1.5, 101.));
+    assert!((keys[1].value - 5.784454).abs() < 0.0001);
+    assert!((keys[5].value - 5.784454).abs() < 0.0001);
+    // Installed 4.3.26 case09: curved seam +30 frames preserves the distant
+    // handles and transfers the new seam tangent to both outside transitions.
+    for (actual, expected) in absolute_controls(keys[0], keys[1])
+        .into_iter()
+        .zip([0.03, 130., 0.16666667, 18.02382])
+    {
+        assert!((actual - expected).abs() < 0.0001, "{actual} != {expected}");
+    }
+    for (actual, expected) in absolute_controls(keys[5], keys[6])
+        .into_iter()
+        .zip([1.3333334, -6.925854, 1.45, 65.])
+    {
+        assert!((actual - expected).abs() < 0.0001, "{actual} != {expected}");
+    }
+    assert_eq!(
+        editor.session.document().animations[0].tracks[1],
+        doc.animations[0].tracks[1]
+    );
+    pointer(&mut editor, &ctx, held, false, egui::Modifiers::NONE);
+    let after = editor.session.document().clone();
+    editor.undo();
+    assert_eq!(editor.session.document(), &doc);
+    editor.redo();
+    assert_eq!(editor.session.document(), &after);
+}
+
+#[test]
+fn cycle_offset_ui_inner_loop_keeps_outside_keys_and_allows_their_hits() {
     let (mut editor, ctx) = fixture();
     let mut doc = editor.session.document().clone();
     doc.animations[0].tracks[0].keys = [
@@ -178,15 +408,15 @@ fn cycle_offset_ui_inner_loop_keeps_outside_keys_and_filters_their_hits() {
     settle(&mut editor, &ctx);
     enable(&mut editor, &ctx);
     let mask = editor.cycle_offset_selectable().unwrap();
-    assert!(!mask.contains(&seed(8, Property::Y, 0.)));
-    assert!(!mask.contains(&seed(8, Property::Y, 1.5)));
+    assert!(mask.contains(&seed(8, Property::Y, 0.)));
+    assert!(mask.contains(&seed(8, Property::Y, 1.5)));
     assert!(
-        !editor
+        editor
             .capture_targets
             .contains_key("timelineKey:bone:8:Y:0")
     );
     assert!(
-        !editor
+        editor
             .capture_targets
             .contains_key("timelineKey:bone:8:Y:5")
     );

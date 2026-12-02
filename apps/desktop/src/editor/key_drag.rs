@@ -514,10 +514,16 @@ impl Editor {
             .get(&self.animation)
             .copied()
             .unwrap_or_default();
+        let effective = self
+            .session
+            .cycle_offset_memory()
+            .effective_range(self.animation, range)
+            .unwrap_or(range);
         serde_json::json!({
             "enabled":self.cycle_offset.enabled,"blocked":self.cycle_offset.blocked,
             "bounds":{"start":bounds[0],"end":bounds[1]},
-            "effectiveRange":{"start":range.start,"end":range.end},
+            "requestedRange":{"start":range.start,"end":range.end},
+            "effectiveRange":{"start":effective.start,"end":effective.end},
             "hasMemory":!self.session.cycle_offset_memory().is_empty(),
             "selectableKeys":self.cycle_offset.mask.as_ref().and_then(|mask|mask.selectable.as_ref().ok()).map(|keys|keys.as_ref()),
             "selectionError":self.cycle_offset.mask.as_ref().and_then(|mask|mask.selectable.as_ref().err()),

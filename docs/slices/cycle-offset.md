@@ -1,6 +1,91 @@
 # Cycle Offset authoring — November 16, 2026
 
+## Nonlinear transitions and outside seeds — December 2, 2026
+
+The continuation from `704ed31` adds nonlinear inner-loop transitions and genuine
+outside-key selection. Native v23 /64 commands /25 MCP tools are unchanged.
+The same planner, Session previews/history and MCP operations serve both paths.
+Final source checks pass 41 engine, 18 desktop workspace-event, six MCP unit and
+four actual-stdio tests, formatting, all-target Clippy, workspace build and seven
+architecture checks, with at most two workers.
+
+If all genuine seeds lie inside the visible requested loop, the exact equal-valued
+endpoint keys define the affected source. Outside key times/values remain fixed.
+Adjacent curves can change: the prefix Bezier keeps its far-left control while
+its near-right control projects onto the new start tangent. The outgoing closing
+curve follows the new loop-start curve kind, preserving an old far-right Bezier
+control when present or using the calibrated default for old Linear/Stepped
+curves. Phase zero restores the original raw full track, including curve bits.
+Degenerate or nonfinite tangent solutions refuse atomically.
+
+Any genuine seed outside the visible range selects **one global range for the
+whole action**: 0..animation duration, determined by the longest track. This also
+applies to selected tracks whose own keys stop earlier. The same requested bounds
+remember that fallback after reselection inside. Querying every shown key reports
+eligibility without choosing fallback. Known generated seams are classified
+before cohort recapture and cannot trigger fallback or seed a second offset.
+
+Global fallback accepts sparse equal-ended sources with held head/tail gaps.
+It retains all authored anchors and adds no range-boundary keys before an anchor
+reaches/crosses the end. A last authored anchor landing exactly at the global end
+stays genuine there; its generated start seam is fake. After strict wrapping,
+the source terminal's cyclic held gap becomes Stepped when internal. All source
+first/last values must match, including sparse sources. Whole-period no-ops retain
+current raw keys and redo; inverse movement to phase zero restores originals.
+Stale validation binds the complete remembered track and global animation extent,
+including changes to an unselected longest track. Pending poses, fixed-base
+preview, cancel and Undo/Redo keep their existing shared protections.
+
+Installed Spine 4.3.26 controls use nine original seven-Bone fixture clips at
+60 FPS and one original blue-cutout PNG. With visible bounds .25..1.25, the driver
+source is `0/.25/.5/.95/1.25/1.5 => 101/8/30/−18/8/101`; a follower extends the
+animation to 2 seconds. Accepted black-box results include:
+
+| Control | Installed result |
+| --- | --- |
+| Driver outside key at 0, +.4 | Six authored keys at .4/.65/.9/1.35/1.65/1.9, original values, no 0/2 seams |
+| Repeat +.1 with the same visible bounds | 0:101 Stepped; .5:101; .75:8; 1:30; 1.45:−18; 1.75:8; 2:101 |
+| Fresh selected last key at 1.5, +.5 | Same raw keys as total .5 above; last authored selection is genuine at 2, generated 0 is fake |
+| Total +.6 | 0:63.79995; .1:101 Stepped; .6:101; .85:8; 1.1:30; 1.55:−18; 1.85:8; 2:63.79995 |
+| Driver outside key at 0 plus follower inside key at .65, +.2 | Both tracks use 0..2; driver remains six sparse keys and follower has seven, seam −70.06666 |
+| Unequal source first/last values | Visible refusal, “To offset, the first and last keys must be the same.”; export unchanged |
+
+The curved-seam +.5 control keeps prefix handles `[.03,130,.16666667,18.02382]`
+and closing handles `[1.3333334,−6.925854,1.45,65]`, with seam value 5.784454.
+Actual Peachy native input passes that nonlinear +.5 drag, one-step Undo/Redo
+and Save; authored keys/handles match the installed export within maximum absolute
+error **1.1649169920247e−5**, below the existing 0.0001 calibration bound.
+Native outside key at 0, +.4, then the same key at .4, +.1, proves retained effective 0..2
+with requested .25..1.25, six sparse keys then seven with fake seam at 0/genuine end at 2,
+and exact one-step Undo/Redo. Its maximum installed-reference error is
+**4.768371586e−8**. Real Cmd selection of the outside driver key at 0 plus inside follower at .65,
+then +.2, gives both tracks effective 0..2 and exactly two selected mapped targets;
+its maximum reference error is **1.9799804676e−6**. These native controls all use
+the same 0.0001 bound.
+
+Save/fresh-process recovery restores the complete typed Document, one image and
+no Undo/Redo, dirty state, Offset memory or pending edits. The
+[editable nine-clip native result](../../examples/peach-bot/cycle-offset-transitions-native.peachy)
+passes nine clips ×52 external-runtime samples, **468 poses at 0.001**; maximum
+world error is **1.948218692859882e−5** and Region error is
+**1.52587890625e−5**. All owned reference/native processes are closed. Original
+reference [baseline](../evidence/cycle-offset-domains/reference-transition-baseline.spine)
+and [result controls](../evidence/cycle-offset-domains/reference-transition-results.spine)
+are retained with the [current receipt](../evidence/cycle-offset-domains/receipt.json)
+and [standalone review](../evidence/cycle-offset-domains/index.html). The prior
+inner-loop fixture remains a historical regression. No new full suite or
+hosted-CI result is claimed.
+
+Other timeline families, open loops, degenerate/nonfinite tangent cases, full
+marquee/Graph and visual parity, broader context/history equivalence, the live
+desktop MCP bridge and hosted CI/main integration remain gates. The dated
+sections below preserve their earlier acceptance scopes and counts.
+
 ## Closed inner loops — December 2, 2026
+
+This is the earlier `704ed31` checkpoint. Its outside-seed/nonlinear restrictions
+are superseded by the continuation above; its four-clip native/runtime proof
+remains separate.
 
 The shared planner now accepts a closed loop inside a longer Bone scalar track.
 It requires exact keys at both explicit bounds with equal endpoint values.
@@ -34,7 +119,7 @@ native application acceptance and cleanup are in the
 [receipt](../evidence/cycle-offset-domains/receipt.json) and
 [standalone review](../evidence/cycle-offset-domains/index.html).
 
-**Bounded native/engine/MCP Offset checkpoint verified; full parity remains
+**Historical November 16 bounded native/engine/MCP Offset checkpoint verified; full parity remains
 open.** Native v23 and 64 persistent commands are unchanged; the current
 25-tool server exposes `offset_animation_keys` and `reset_cycle_offset_memory`
 through the shared Session boundary. See the [MCP contract](../MCP.md). These
@@ -58,7 +143,9 @@ Outcome and receipt `mappings` contain only requested seeds, in request order:
 `CycleOffsetKeyMapping { source, target: Option<AnimationKey> }`. Targets follow
 original-anchor lineage at the accepted phase, with the same checked wrapping
 used for stored keys. They do not add delta to an already rounded current time.
-Original phase-zero first/end seeds may map to the same accepted anchor. `None`
+Dense original phase-zero first/end seeds may map to the same accepted anchor.
+A sparse last authored source landing exactly at the global end stays at that
+end; a generated start boundary is not its selection target. `None`
 means an ignored generated seam; it is not a request to select all affected keys.
 The desktop maps selection/primary through these records rather than through
 `keys` or `boundary_keys`.
@@ -69,7 +156,8 @@ or revision change. The desktop uses this shared mask for hit testing. Empty
 queries are allowed; exact-ID, duplicate, unsupported-family and stale checks
 remain shared. Known generated seams are excluded; an uncached track starts
 fresh from its explicit current raw keys. No departed eligibility registry is
-retained.
+retained. Genuine outside keys are eligible, but queries do not infer the
+effective action range.
 
 `CycleOffsetMemory` is opaque, transient memory for one active canonical set of
 property tracks, including animation and loop identity. Seed order/count changes
@@ -82,7 +170,9 @@ tracks together at phase zero. Departed contexts are not automatically revived.
 Phases describe each retained or newly captured origin. History can explicitly
 restore an earlier snapshot.
 Immutable source buffers are shared across those snapshots. No memory is
-serialized into the saved Document.
+serialized into the saved Document. The requested visible range is distinct
+from its effective range: an outside-seed fallback is action-wide and retained
+for the same requested bounds. A global context also binds animation duration.
 
 [Session](../../crates/engine/src/session.rs) provides `offset_animation_keys`
 and `preview_offset_animation_keys` with the same animation/keys/range/delta
@@ -98,30 +188,35 @@ transaction.
 
 ## Current scope and refusal
 
-Every requested identity must be an exact existing Bone scalar key inside the explicit loop. One or more
+Every requested identity must be an exact existing Bone scalar key. One or more
 actual-anchor seeds select their whole property tracks; multiple seeds on one
 property still offset it once. Known generated seams do not seed a track and map
 to `None`, even in a mixed request. An all-generated request succeeds without
 changing Document, pending values, memory, authoring history or redo; its affected
 keys/boundaries/phases are empty. The MCP successful-mutator revision still
-advances. Each affected loop must have at least two keys, exactly
-fill the finite nonnegative ordered loop bounds, and have equal first/end values.
-Outside keys are retained under the December 2 extension above.
-Empty selection, other typed families, outside-range seeds, duplicate or unknown
-identities, nonfinite inputs and collapsed/unrepresentable times refuse
+advances. Each affected source needs at least two keys and matching first/last
+values. An inner loop requires exact keys at its finite nonnegative ordered
+bounds. A genuine outside seed switches all selected tracks to the full global
+range; a shorter sparse source may hold beyond its first/last key. Inner-loop
+actions retain outside time/value data and reconstruct only adjacent transition
+controls as described above.
+Empty selection, other typed families, open loops, duplicate or unknown
+identities, nonfinite inputs, degenerate/nonfinite tangents and collapsed/unrepresentable times refuse
 atomically. This whole-track expansion is specific to Offset; ordinary
 `MoveAnimationKeys` continues to address selected keys. Broader track types and
 loop ranges remain temporary feature boundaries.
 
 The current affected keys must match the memory's expected times, values and
 curve-handle bits, with the captured animation/Bone names and FPS unchanged.
+Global fallback also requires the captured whole-animation duration, even when
+an unselected track supplies that duration.
 An intervening affected edit/context change is explicitly stale; it never
 silently becomes a new origin. Callers must explicitly forget and recapture.
 Unrelated edits remain intact. Returning to phase zero restores original raw
 keys/curves. Other phases wrap original points and generate loop-boundary values
 and split curves through the existing shared sampler/subdivision helper.
 
-## Reference observations and checks
+## Historical reference observations and checks — November 16, 2026
 
 Installed Spine 4.3.26 black-box probes use an original four-clip, two-track
 fixture at 60 FPS. The first intended eight-key selection was not established:
@@ -185,7 +280,7 @@ build and architecture7. Final desktop Offset coverage passes **15 tests**, afte
 the fast-release correction; the earlier 12-case count is historical. No full
 suite or hosted-CI result is claimed.
 
-## Bounded Peachy native acceptance
+## Historical bounded Peachy native acceptance — November 16, 2026
 
 Candidate02 passes actual OS input on Desktop
 `dc60e423a84a6994d3bd026b6333cf3b030c364b5a611f3059b4146c3a7b2998`:
@@ -243,7 +338,7 @@ does not accept desktop Offset interaction or the unmeasured native operations.
 Its 364-pose proof covers `0316`, not the new `050f` saved result; no fresh runtime
 comparison of `050f` is claimed here.
 
-Remaining gates include native Stepped/negative/full-period/nonzero-loop cases,
+At that November checkpoint, remaining gates included native Stepped/negative/full-period/nonzero-loop cases,
 broader selection combinations and intervening edits, broader typed timelines,
 Shift/ripple/Adjust, editable Current, full toolbar styling and general
 marquee/stacked Graph workflows. Canonical start targeting when one anchor

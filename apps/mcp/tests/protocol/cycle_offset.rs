@@ -189,16 +189,34 @@ async fn stdio_cycle_offset_closed_inner_loop_preserves_outside_data_and_reopens
         changed["document"]["animations"][0]["tracks"][2],
         baseline["document"]["animations"][0]["tracks"][2]
     );
-    rejected(
+    let outside = mutate(
         &client,
         "offset_animation_keys",
         json!({
-            "expected_revision":changed["state"]["revision"],"animation":0,
+            "animation":0,
             "keys":[{"type":"bone","bone":1,"property":"y","time":0}],
             "range":{"start":0.25,"end":1.25},"delta":0.2
         }),
     )
     .await;
+    assert_eq!(outside["phases"][0]["range"], json!({"start":0.,"end":1.5}));
+    mutate(&client, "history", json!({"action":"undo"})).await;
+    assert_eq!(doc(&client).await["document"], changed["document"]);
+    let resumed = mutate(
+        &client,
+        "offset_animation_keys",
+        json!({
+            "animation":0,"keys":[receipt["mappings"][0]["target"]],
+            "range":{"start":0.25,"end":1.25},"delta":0
+        }),
+    )
+    .await;
+    assert_phases(&resumed, &[0.2]);
+    assert_eq!(
+        resumed["phases"][0]["range"],
+        json!({"start":0.25,"end":1.25})
+    );
+    assert_eq!(doc(&client).await["document"], changed["document"]);
     mutate(&client, "history", json!({"action":"undo"})).await;
     let undone = doc(&client).await;
     assert_eq!(undone["document"], baseline["document"]);
@@ -231,6 +249,181 @@ async fn stdio_cycle_offset_closed_inner_loop_preserves_outside_data_and_reopens
         assert_eq!(reopened["state"][field], false);
     }
     assert_eq!(fs::read(root.0.join("inner.peachy")).unwrap(), source);
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test]
+async fn stdio_cycle_offset_nonlinear_transitions_and_mixed_outside_range_reopen() {
+    use peachy_document::{Curve, Document, Keyframe};
+    let root = Sandbox::new();
+    let mut native =
+        peachy_io::decode_project(std::str::from_utf8(&fixture(&root.0)).unwrap()).unwrap();
+    let keys = |points: &[(f32, f32)]| {
+        points
+            .iter()
+            .map(|&(time, value)| Keyframe {
+                time,
+                value,
+                curve: Curve::Linear,
+            })
+            .collect()
+    };
+    native.animations[0].name = "nonlinear".into();
+    native.animations[0].tracks[0].keys = keys(&[
+        (0., 101.),
+        (0.25, 8.),
+        (0.5, 30.),
+        (0.95, -18.),
+        (1.25, 8.),
+        (1.5, 101.),
+    ]);
+    native.animations[0].tracks[1].keys = keys(&[
+        (0., -101.),
+        (0.25, 15.),
+        (0.65, -35.),
+        (1.05, 45.),
+        (1.25, 15.),
+        (1.5, -101.),
+    ]);
+    let mut mixed = native.animations[0].clone();
+    mixed.name = "mixed".into();
+    mixed.tracks[1].keys.last_mut().unwrap().time = 2.;
+    native.animations[1] = mixed;
+    native.animations[0].tracks[0].keys[0].curve =
+        Curve::Bezier([0.03 / 0.25, 29. / -93., 0.19 / 0.25, -121. / -93.]);
+    native.animations[0].tracks[0].keys[4].curve =
+        Curve::Bezier([0.05 / 0.25, 17. / 93., 0.2 / 0.25, 57. / 93.]);
+    peachy_io::create_project(&root.0.join("transitions.peachy"), &native).unwrap();
+    let source = fs::read(root.0.join("transitions.peachy")).unwrap();
+    let client = start(&root.0).await;
+    mutate(
+        &client,
+        "open_project",
+        json!({"path":"transitions.peachy"}),
+    )
+    .await;
+    let baseline = doc(&client).await;
+    mutate(
+        &client,
+        "offset_animation_keys",
+        json!({"animation":0,
+        "keys":[{"type":"bone","bone":1,"property":"y","time":0.5}],
+        "range":{"start":0.25,"end":1.25},"delta":0.2}),
+    )
+    .await;
+    let inner = doc(&client).await;
+    let driver = inner["document"]["animations"][0]["tracks"][0]["keys"]
+        .as_array()
+        .unwrap();
+    let handles = driver[0]["curve"]["bezier"].as_array().unwrap();
+    let left = driver[0]["value"].as_f64().unwrap();
+    let span = driver[1]["value"].as_f64().unwrap() - left;
+    for (actual, expected) in [
+        0.25 * handles[0].as_f64().unwrap(),
+        left + span * handles[1].as_f64().unwrap(),
+        0.25 * handles[2].as_f64().unwrap(),
+        left + span * handles[3].as_f64().unwrap(),
+    ]
+    .into_iter()
+    .zip([0.03, 130., 1. / 6., -9.33333])
+    {
+        assert!((actual - expected).abs() < 0.0001, "{actual} != {expected}");
+    }
+    assert_eq!(
+        driver.iter().find(|key| key["time"] == 1.25).unwrap()["curve"],
+        "linear"
+    );
+    assert_eq!(
+        inner["document"]["animations"][1],
+        baseline["document"]["animations"][1]
+    );
+    mutate(&client, "history", json!({"action":"undo"})).await;
+    assert_eq!(doc(&client).await["document"], baseline["document"]);
+    let request = json!({"animation":1,
+        "keys":[{"type":"bone","bone":1,"property":"y","time":0},
+                {"type":"bone","bone":2,"property":"rotation","time":0.65}],
+        "range":{"start":0.25,"end":1.25},"delta":0.2});
+    let receipt = mutate(&client, "offset_animation_keys", request.clone()).await;
+    assert_phases(&receipt, &[0.2, 0.2]);
+    for phase in receipt["phases"].as_array().unwrap() {
+        assert_eq!(phase["range"], json!({"start":0.,"end":2.}));
+    }
+    let changed = doc(&client).await;
+    let assert_points = |actual: &Value, expected: &[(f64, f64)]| {
+        let actual = actual.as_array().unwrap();
+        assert_eq!(actual.len(), expected.len());
+        for (key, &(time, value)) in actual.iter().zip(expected) {
+            assert!((key["time"].as_f64().unwrap() - time).abs() < 0.0001);
+            assert!((key["value"].as_f64().unwrap() - value).abs() < 0.0001);
+            assert_eq!(key["curve"], "linear");
+        }
+    };
+    assert_points(
+        &changed["document"]["animations"][1]["tracks"][0]["keys"],
+        &[
+            (0.2, 101.),
+            (0.45, 8.),
+            (0.7, 30.),
+            (1.15, -18.),
+            (1.45, 8.),
+            (1.7, 101.),
+        ],
+    );
+    assert_points(
+        &changed["document"]["animations"][1]["tracks"][1]["keys"],
+        &[
+            (0., -70.06666),
+            (0.2, -101.),
+            (0.45, 15.),
+            (0.85, -35.),
+            (1.25, 45.),
+            (1.45, 15.),
+            (2., -70.06666),
+        ],
+    );
+    assert_eq!(
+        changed["document"]["animations"][0],
+        baseline["document"]["animations"][0]
+    );
+    assert_eq!(
+        changed["document"]["animations"][1]["tracks"][2],
+        baseline["document"]["animations"][1]["tracks"][2]
+    );
+    let mut stale = request;
+    stale["expected_revision"] = baseline["state"]["revision"].clone();
+    rejected(&client, "offset_animation_keys", stale).await;
+    mutate(
+        &client,
+        "save_project",
+        json!({"directory":"transitions-saved"}),
+    )
+    .await;
+    let saved: Document = peachy_io::decode_project(
+        &fs::read_to_string(root.0.join("transitions-saved/project.peachy")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        saved,
+        serde_json::from_value::<Document>(changed["document"].clone()).unwrap()
+    );
+    mutate(
+        &client,
+        "open_project",
+        json!({"path":"transitions-saved/project.peachy",
+        "discard_changes":true}),
+    )
+    .await;
+    let reopened = doc(&client).await;
+    assert_eq!(reopened["document"], changed["document"]);
+    for field in [
+        "hasCycleOffsetMemory",
+        "hasPendingEdits",
+        "canUndo",
+        "canRedo",
+    ] {
+        assert_eq!(reopened["state"][field], false);
+    }
+    assert_eq!(fs::read(root.0.join("transitions.peachy")).unwrap(), source);
     client.cancel().await.unwrap();
 }
 
@@ -490,7 +683,7 @@ async fn stdio_cycle_offset_stale_wire_atomicity_and_explicit_reset_preserve_red
         ("keys", Value::Null),
         ("range", json!([0, 1])),
         ("range", json!({"start":0,"end":0})),
-        ("range", json!({"start":0.1,"end":1})),
+        ("range", json!({"start":-0.1,"end":1})),
         ("range", json!({"start":0,"end":1,"extra":1})),
         ("delta", json!(1e100)),
         ("delta", Value::Null),
