@@ -394,7 +394,8 @@ selection, one-step history, exact fresh recovery and 468-pose runtime compariso
 pass in the [current receipt](evidence/cycle-offset-domains/receipt.json).
 Broader timeline families, open loops, Shift/ripple, canonical dense
 start/end unmerge selection, broader history/context rules, complete UI parity,
-the live desktop MCP bridge and hosted CI/main integration remain open.
+the live desktop MCP bridge remain open; hosted CI remains unverified. Chris
+requested direct `main` integration of the locally verified checkpoint.
 
 ## Exact authored key inventory and mixed timing
 

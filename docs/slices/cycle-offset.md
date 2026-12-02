@@ -78,7 +78,8 @@ hosted-CI result is claimed.
 
 Other timeline families, open loops, degenerate/nonfinite tangent cases, full
 marquee/Graph and visual parity, broader context/history equivalence, the live
-desktop MCP bridge and hosted CI/main integration remain gates. The dated
+desktop MCP bridge remain gates; hosted CI remains unverified. Chris requested
+direct `main` integration of the locally verified checkpoint. The dated
 sections below preserve their earlier acceptance scopes and counts.
 
 ## Closed inner loops — December 2, 2026

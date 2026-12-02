@@ -1146,7 +1146,7 @@
     "Inner ranges need explicit endpoint keys; held head/tail gaps are supported for the whole-animation range.",
     "Degenerate/nonfinite projected tangents refuse atomically.",
     "Other timeline families, complete UI parity and live desktop MCP bridge remain open.",
-    "Hosted CI and main integration remain open."
+    "Hosted CI remains unverified; Chris explicitly requested direct main integration."
   ],
   "temporary_outputs": {
     "owner": "codex-peachy-offset",
@@ -1225,5 +1225,16 @@
     "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches",
     "observed_closed": true,
     "profile_preserved": true
+  },
+  "integration": {
+    "date": "2026-12-02",
+    "requested_by": "Chris",
+    "instruction": "No PR required; merge to main and push",
+    "target_branch": "main",
+    "source_checkpoint": "982b6500fd16005a6cd612861375b613ae603560",
+    "previous_main": "858842e",
+    "method": "fast-forward",
+    "source_changes_after_verification": false,
+    "hosted_ci": "unverified; no workflow dispatched"
   }
 }

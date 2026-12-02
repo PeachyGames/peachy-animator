@@ -6,6 +6,13 @@ still apply.
 
 ## Resumed — December 2, 2026
 
+Chris subsequently requested direct integration to `main` and push, with no PR
+required. The verified source checkpoint `982b650` fast-forwards from `858842e`
+without conflicts. This explicit instruction supersedes the older draft-only
+merge gate for this integration; hosted CI remains unverified. Work continues
+from `main`. Earlier dated PR/CI-gate statements below describe their historical
+instructions, not a blocker on this requested merge.
+
 Chris requested nonlinear loop transitions and outside-key selection on
 `feat/training-deform-authoring`, starting at `704ed31`. The implementation keeps
 native v23 /64 commands /25 MCP tools. Any genuine selected key outside the
@@ -61,8 +68,8 @@ runtime proof.
 
 Next: broader typed timelines and UI parity.
 Degenerate/nonfinite tangent cases remain explicit refusals. Complete marquee/
-Graph and other UI parity, the live desktop MCP bridge, and hosted CI/main
-integration remain open. The canceled female-pose full run stays canceled.
+Graph and other UI parity and the live desktop MCP bridge remain open. Hosted CI
+remains unverified. The canceled female-pose full run stays canceled.
 
 ## Previous checkpoint — November 16, 2026
 

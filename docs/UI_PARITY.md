@@ -40,7 +40,8 @@ passes 468 runtime poses at 0.001; all owned reference/native processes are clos
 See the [review](evidence/cycle-offset-domains/index.html) and
 [receipt](evidence/cycle-offset-domains/receipt.json). Other timeline families,
 degenerate/nonfinite tangent solutions, complete marquee/Graph and visual parity,
-the live desktop MCP bridge and hosted CI/main integration remain open. The
+the live desktop MCP bridge remain open; hosted CI remains unverified. Chris
+requested direct `main` integration of the locally verified checkpoint. The
 November section below retains its historical evidence and counts.
 
 ## Bounded native Cycle Offset — November 16, 2026

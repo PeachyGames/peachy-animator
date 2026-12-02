@@ -1,5 +1,11 @@
 # Peachy Animator
 
+December 2 integration instruction: Chris requested merging the verified
+`feat/training-deform-authoring` work directly into `main` and pushing it; no PR
+is required for this integration. This supersedes the older draft-only/hosted-CI
+merge gate for this merge. Hosted CI remains unverified; do not dispatch paid
+workflows or change repository protections as part of the merge.
+
 December 2 continuation from `704ed31`: Cycle Offset now supports nonlinear
 inner-loop transitions and genuine outside-key seeds. Any outside seed switches
 the whole action to 0..animation duration, including sparse equal-ended tracks;

@@ -14,8 +14,9 @@ are closed. Native v23 /64 commands /25 MCP tools are unchanged. See the
 [current review](docs/evidence/cycle-offset-domains/index.html),
 [verification](docs/evidence/cycle-offset-domains/receipt.json) and
 [current scope](docs/slices/cycle-offset.md#nonlinear-transitions-and-outside-seeds--december-2-2026).
-Broader timeline families, complete UI parity, the live desktop MCP bridge and
-hosted CI/main integration remain open.
+Chris requested direct integration of checkpoint `982b650` into `main`, with no
+PR required. Broader timeline families, complete UI parity and the live desktop
+MCP bridge remain open; hosted CI remains unverified.
 
 The historical **November 16 bounded cycle Offset native/MCP checkpoint is verified**: native **v23 /64
 commands /25 MCP tools**. `offset_animation_keys` uses exact key seeds to offset
