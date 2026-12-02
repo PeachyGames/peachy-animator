@@ -269,10 +269,12 @@ assumes a selectable original start key at remembered phase zero:
 ```
 
 Every supplied key must exist. A nonempty valid subset of **actual anchor seeds**
-shifts its whole Bone/property tracks, including unselected keys. Multiple
+shifts its closed Bone/property loops, including unselected inner keys. Multiple
 distinct seeds on the same track still apply one offset; duplicate exact IDs
-reject. Each affected track must fill the explicit range, with first/end keys
-exactly at the bounds and matching endpoint values. Outside-range/open tracks
+reject. Each affected loop needs first/end keys exactly at the explicit bounds
+and matching endpoint values. Keys before/after those bounds are preserved
+raw-exact; receipts contain only affected inner keys. If later keys exist, the
+loop-end outgoing curve must currently be Linear. Outside seeds, open loops
 and non-Bone families are unsupported. This tool does not retime an arbitrary
 partial key selection or infer a loop from the current selection.
 

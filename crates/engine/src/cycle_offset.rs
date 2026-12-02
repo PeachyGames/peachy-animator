@@ -1,6 +1,6 @@
 //! Periodic key movement with original-curve memory, separate from ordinary retiming.
-//! Exact selected Bone scalar keys seed whole closed property tracks. Other typed
-//! timelines and tracks extending beyond the loop remain explicit extension gates.
+//! Exact selected Bone scalar keys seed closed property loops. Keys outside an
+//! explicit loop stay untouched; other typed timelines remain extension gates.
 use crate::{AnimationKey, curve_value};
 use peachy_document::{Curve, Document, Keyframe, Property, Track};
 use std::{
@@ -63,6 +63,8 @@ struct TrackMemory {
     // History/transaction snapshots share immutable source buffers rather than
     // duplicating every remembered curve on unrelated edits.
     original: Arc<[Keyframe]>,
+    before: Arc<[Keyframe]>,
+    after: Arc<[Keyframe]>,
     expected: Arc<[Keyframe]>,
     phase: f32,
 }
@@ -169,6 +171,11 @@ impl CycleOffsetPlan {
         memory: &CycleOffsetMemory,
     ) -> Result<Self, String> {
         let requested_keys = classify_requested(document, animation, keys, range, memory)?;
+        if keys.iter().any(|key| {
+            matches!(key, AnimationKey::Bone { time, .. } if *time < range.start || *time > range.end)
+        }) {
+            return Err("Cycle Offset source keys outside the explicit loop bounds remain unsupported".into());
+        }
         let clip = document
             .animations
             .get(animation)
@@ -203,24 +210,32 @@ impl CycleOffsetPlan {
         for id in &selected {
             let track = track(document, *id)?;
             if !next.tracks.contains_key(id) {
-                let first = track
-                    .keys
-                    .first()
-                    .ok_or("Cycle Offset needs a nonempty track")?;
-                let last = track
-                    .keys
-                    .last()
-                    .ok_or("Cycle Offset needs a nonempty track")?;
-                if track.keys.len() < 2
+                let start = track.keys.partition_point(|key| key.time < range.start);
+                let end = track.keys.partition_point(|key| key.time <= range.end);
+                let inner = &track.keys[start..end];
+                let Some((first, last)) = inner.first().zip(inner.last()) else {
+                    return Err(
+                        "Cycle Offset needs explicit first/end keys at the loop bounds".into(),
+                    );
+                };
+                if inner.len() < 2
                     || time_id(first.time) != id.start
                     || time_id(last.time) != id.end
                 {
-                    return Err("Cycle Offset needs explicit first/end keys at the loop bounds; tracks extending outside those bounds remain unsupported".into());
+                    return Err(
+                        "Cycle Offset needs explicit first/end keys at the loop bounds".into(),
+                    );
                 }
                 if first.value != last.value {
                     return Err("Cycle Offset first and last values must match".into());
                 }
-                let original: Arc<[Keyframe]> = track.keys.clone().into();
+                if end < track.keys.len() && last.curve != Curve::Linear {
+                    return Err(
+                        "Cycle Offset inner loops currently need a Linear outgoing end curve"
+                            .into(),
+                    );
+                }
+                let original: Arc<[Keyframe]> = inner.to_vec().into();
                 next.tracks.insert(
                     *id,
                     TrackMemory {
@@ -233,8 +248,10 @@ impl CycleOffsetPlan {
                             .clone(),
                         fps: document.fps,
                         range,
-                        original: original.clone(),
-                        expected: original,
+                        original,
+                        before: track.keys[..start].to_vec().into(),
+                        after: track.keys[end..].to_vec().into(),
+                        expected: track.keys.clone().into(),
                         phase: 0.,
                     },
                 );
@@ -270,7 +287,8 @@ impl CycleOffsetPlan {
                 .ok_or("Missing Cycle Offset track memory")?;
             let phase = advance_phase(entry.phase, delta, entry.range.duration()?)?;
             let shifted = if phase.to_bits() == entry.phase.to_bits() {
-                entry.expected.to_vec()
+                entry.expected[entry.before.len()..entry.expected.len() - entry.after.len()]
+                    .to_vec()
             } else if phase == 0. {
                 // Full return to the source phase restores its raw curve/time bits.
                 entry.original.to_vec()
@@ -282,7 +300,13 @@ impl CycleOffsetPlan {
                 .iter_mut()
                 .find(|track| track.bone == id.bone && track.property == id.property)
                 .ok_or("Cycle Offset target track disappeared")?;
-            target.keys = shifted.clone();
+            target.keys = entry
+                .before
+                .iter()
+                .chain(&shifted)
+                .chain(entry.after.iter())
+                .copied()
+                .collect();
             keys.extend(shifted.iter().map(|key| id.key(key.time)));
             boundary_keys.extend([
                 id.key(shifted[0].time),
@@ -294,7 +318,7 @@ impl CycleOffsetPlan {
                 phase,
             });
             entry.phase = phase;
-            entry.expected = shifted.into();
+            entry.expected = target.keys.clone().into();
         }
         candidate.validate()?;
         let mappings = self.map_requested_keys(&memory)?;
@@ -463,10 +487,12 @@ fn classify_requested(
         if !seen.insert((id, identity)) {
             return Err("Duplicate Cycle Offset source key".into());
         }
-        let selectable = fact
-            .anchors
-            .as_ref()
-            .is_none_or(|anchors| anchors.contains(&identity));
+        let selectable = *time >= range.start
+            && *time <= range.end
+            && fact
+                .anchors
+                .as_ref()
+                .is_none_or(|anchors| anchors.contains(&identity));
         requested.push(RequestedSeed {
             track: id,
             source: source.clone(),

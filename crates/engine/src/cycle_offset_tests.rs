@@ -71,6 +71,23 @@ fn fixture(bezier: bool) -> Document {
     doc.validate().unwrap();
     doc
 }
+fn inner_loop_fixture(raw_curves: bool) -> Document {
+    let mut doc = fixture(false);
+    doc.animations[0].tracks[0].keys = keys(
+        &[0., 0.25, 0.5, 0.95, 1.25, 1.5],
+        &[101., 8., 30., -18., 8., 101.],
+    );
+    doc.animations[0].tracks[1].keys = keys(
+        &[0., 0.25, 0.55, 1., 1.25, 1.5],
+        &[-99., 15., -25., 45., 15., -99.],
+    );
+    if raw_curves {
+        doc.animations[0].tracks[0].keys[0].time = -0.;
+        doc.animations[0].tracks[0].keys[0].curve = Curve::BezierOffset([0.1, -0., 0.7, -12.5]);
+        doc.animations[0].tracks[0].keys[5].curve = Curve::BezierOffset([0.3, -17., 0.8, -0.]);
+    }
+    doc
+}
 fn range() -> CycleOffsetRange {
     CycleOffsetRange { start: 0., end: 1. }
 }
@@ -546,6 +563,596 @@ fn cycle_offset_linear_and_stepped_follow_periodic_sample_math_in_both_direction
     let huge_whole_period = plan.advance(&first.document, 1e20).unwrap();
     assert_eq!(huge_whole_period.document, first.document);
     assert_eq!(huge_whole_period.phases[0].phase, 0.25);
+}
+
+#[test]
+fn cycle_offset_native_stepped_seams_keep_exact_jump_sidedness_and_anchor_masks() {
+    // Installed Spine 4.3.26, fresh driver-only offsets: +36 frames cuts
+    // inside its Stepped segment; +24 and -12 put original anchors at zero.
+    let mut doc = fixture(false);
+    doc.animations[0].tracks[0].keys = keys(&[0., 0.2, 0.6, 1.], &[8., 36., -16., 8.]);
+    doc.animations[0].tracks[0].keys[1].curve = Curve::Stepped;
+    doc.animations[0].tracks[1].keys = keys(&[0., 0.25, 0.75, 1.], &[15., -25., 45., 15.]);
+    doc.animations[0].tracks[1].keys[1].curve = Curve::Stepped;
+    for (delta, times, values, stepped, generated_zero) in [
+        (
+            0.6,
+            vec![0., 0.2, 0.6, 0.8, 1.],
+            vec![36., -16., 8., 36., 36.],
+            vec![0, 3],
+            true,
+        ),
+        (
+            0.4,
+            vec![0., 0.4, 0.6, 1.],
+            vec![-16., 8., 36., -16.],
+            vec![2],
+            false,
+        ),
+        (
+            -0.2,
+            vec![0., 0.4, 0.8, 1.],
+            vec![36., -16., 8., 36.],
+            vec![0],
+            false,
+        ),
+    ] {
+        let mut session = Session::new(doc.clone()).unwrap();
+        let receipt = session
+            .offset_animation_keys(0, &selection(&doc, &[0]), range(), delta)
+            .unwrap();
+        let shifted = session.document().clone();
+        let memory = session.cycle_offset_memory().clone();
+        let track = &shifted.animations[0].tracks[0];
+        assert_eq!(track.keys.len(), times.len());
+        for (index, ((key, time), value)) in track.keys.iter().zip(times).zip(values).enumerate() {
+            close(key.time, time);
+            close(key.value, value);
+            assert_eq!(
+                key.curve,
+                if stepped.contains(&index) {
+                    Curve::Stepped
+                } else {
+                    Curve::Linear
+                }
+            );
+        }
+        // Use the actual f32 output anchor, rather than a rounded frame label.
+        // Immediately before its jump the Step still holds 36; the anchor and
+        // its successor belong to the following segment, starting at -16.
+        let jump = track.keys.iter().find(|key| key.value == -16.).unwrap();
+        let jump_time = if jump.time == 0. { 1. } else { jump.time };
+        assert_eq!(sample(track, jump_time.next_down()), 36.);
+        assert_eq!(sample(track, jump_time), -16.);
+        if jump_time < 1. {
+            close(sample(track, jump_time.next_up()), -16.);
+        } else {
+            assert_eq!(sample(track, 0.), -16.);
+            close(sample(track, 0_f32.next_up()), -16.);
+        }
+        assert_eq!(shifted.animations[0].tracks[1], doc.animations[0].tracks[1]);
+        assert_eq!(shifted.animations[0].tracks[2], doc.animations[0].tracks[2]);
+        assert_eq!(shifted.animations[1], doc.animations[1]);
+        let current = selection(&shifted, &[0]);
+        let selectable = session
+            .cycle_offset_selectable_keys(0, &current, range())
+            .unwrap();
+        assert_eq!(selectable.len(), 3);
+        assert_eq!(selectable.contains(&current[0]), !generated_zero);
+        assert!(!selectable.contains(current.last().unwrap()));
+        for mapping in &receipt.mappings {
+            assert!(selectable.contains(mapping.target.as_ref().unwrap()));
+        }
+        session.undo();
+        assert_eq!(session.document(), &doc);
+        assert!(session.cycle_offset_memory().is_empty());
+        session.redo();
+        assert_eq!(session.document(), &shifted);
+        assert_eq!(session.cycle_offset_memory(), &memory);
+    }
+}
+
+#[test]
+fn cycle_offset_nonzero_range_samples_and_full_period_noops_preserve_raw_history() {
+    // Mathematical closed-range coverage; native nonzero-loop acceptance is
+    // separate. Binary quarter-period deltas make the inverse exactly encodable.
+    let mut doc = fixture(false);
+    for key in &mut doc.animations[0].tracks[0].keys {
+        key.time += 2.;
+    }
+    let bounds = CycleOffsetRange { start: 2., end: 3. };
+    let original_raw = serde_json::to_string(&doc).unwrap();
+    for delta in [-0.25, 0.25] {
+        let mut session = Session::new(doc.clone()).unwrap();
+        let target = EditTarget::Animate {
+            animation: 0,
+            time: 2.4,
+        };
+        let mut local = session.authored_pose(target).unwrap().bone_locals()[0];
+        local.x = 17.;
+        session
+            .edit_pose(0, target, local, &[Property::X], false)
+            .unwrap();
+        let pending = session.pose_edits().clone();
+        session
+            .offset_animation_keys(0, &selection(&doc, &[0]), bounds, delta)
+            .unwrap();
+        let shifted = session.document().clone();
+        for step in 0..=200 {
+            let time = 2. + step as f32 / 200.;
+            let source_time = 2. + (time - 2. - delta).rem_euclid(1.);
+            close(
+                sample(&shifted.animations[0].tracks[0], time),
+                sample(&doc.animations[0].tracks[0], source_time),
+            );
+        }
+        assert_eq!(shifted.animations[0].tracks[1], doc.animations[0].tracks[1]);
+        assert_eq!(shifted.animations[0].tracks[2], doc.animations[0].tracks[2]);
+        assert_eq!(shifted.animations[1], doc.animations[1]);
+        assert_eq!(session.pose_edits(), &pending);
+        session
+            .dispatch(Command::RenameAnimation {
+                animation: 1,
+                name: "redo after nonzero offset".into(),
+            })
+            .unwrap();
+        session.undo();
+        let raw = serde_json::to_string(session.document()).unwrap();
+        let memory = session.cycle_offset_memory().clone();
+        let generation = session.document_generation();
+        for whole_period in [-2., 1.] {
+            session
+                .offset_animation_keys(0, &selection(&shifted, &[0]), bounds, whole_period)
+                .unwrap();
+            assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+            assert_eq!(session.cycle_offset_memory(), &memory);
+            assert_eq!(session.pose_edits(), &pending);
+            assert_eq!(session.document_generation(), generation);
+            assert!(session.can_redo());
+        }
+        // Whole-period calls added no history: Undo reaches the source offset.
+        session.undo();
+        assert_eq!(
+            serde_json::to_string(session.document()).unwrap(),
+            original_raw
+        );
+        assert!(session.cycle_offset_memory().is_empty());
+        assert_eq!(session.pose_edits(), &pending);
+        session.redo();
+        assert_eq!(session.document(), &shifted);
+        assert_eq!(session.cycle_offset_memory(), &memory);
+        session
+            .offset_animation_keys(0, &selection(&shifted, &[0]), bounds, -delta)
+            .unwrap();
+        assert_eq!(
+            serde_json::to_string(session.document()).unwrap(),
+            original_raw
+        );
+        assert_eq!(session.pose_edits(), &pending);
+    }
+}
+
+#[test]
+fn cycle_offset_unclosed_inner_loop_refusal_preserves_pending_memory_and_redo() {
+    let doc = fixture(false);
+    let mut session = Session::new(doc.clone()).unwrap();
+    let target = EditTarget::Animate {
+        animation: 0,
+        time: 0.4,
+    };
+    let mut local = session.authored_pose(target).unwrap().bone_locals()[0];
+    local.x = 17.;
+    session
+        .edit_pose(0, target, local, &[Property::X], false)
+        .unwrap();
+    session
+        .offset_animation_keys(0, &selection(&doc, &[0]), range(), 0.)
+        .unwrap();
+    session
+        .dispatch(Command::RenameAnimation {
+            animation: 1,
+            name: "redo survives rejected loop".into(),
+        })
+        .unwrap();
+    session.undo();
+    let raw = serde_json::to_string(session.document()).unwrap();
+    let pending = session.pose_edits().clone();
+    let memory = session.cycle_offset_memory().clone();
+    let generation = session.document_generation();
+    let can_undo = session.can_undo();
+    let seed = AnimationKey::Bone {
+        bone: 1,
+        property: Property::Y,
+        time: 0.2,
+    };
+    for bounds in [
+        CycleOffsetRange {
+            start: 0.,
+            end: 0.6,
+        },
+        CycleOffsetRange {
+            start: 0.2,
+            end: 1.,
+        },
+        CycleOffsetRange {
+            start: 0.2,
+            end: 0.6,
+        },
+    ] {
+        assert!(
+            session
+                .offset_animation_keys(0, std::slice::from_ref(&seed), bounds, 0.1)
+                .unwrap_err()
+                .contains("first and last values")
+        );
+        session.begin_transaction();
+        assert!(
+            session
+                .preview_offset_animation_keys(0, std::slice::from_ref(&seed), bounds, -0.1)
+                .unwrap_err()
+                .contains("first and last values")
+        );
+        session.cancel_transaction();
+        assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+        assert_eq!(session.pose_edits(), &pending);
+        assert_eq!(session.cycle_offset_memory(), &memory);
+        assert_eq!(session.document_generation(), generation);
+        assert_eq!(session.can_undo(), can_undo);
+        assert!(session.can_redo());
+    }
+    session.redo();
+    assert_eq!(
+        session.document().animations[1].name,
+        "redo survives rejected loop"
+    );
+}
+
+#[test]
+fn cycle_offset_native_closed_inner_loop_preserves_outside_keys_and_original_memory() {
+    // Installed Spine 4.3.26 clip04, driver-only +12 frames in loop 15..75:
+    // the outer sentinel keys stay and both inner boundaries receive -9.33333.
+    // The raw-curve variant separately exercises exact outside-data preservation.
+    let source = inner_loop_fixture(false);
+    let bounds = CycleOffsetRange {
+        start: 0.25,
+        end: 1.25,
+    };
+    let seed = AnimationKey::Bone {
+        bone: 1,
+        property: Property::Y,
+        time: 0.5,
+    };
+    for raw_curves in [false, true] {
+        let doc = inner_loop_fixture(raw_curves);
+        let raw = serde_json::to_string(&doc).unwrap();
+        let outside = [
+            serde_json::to_string(&doc.animations[0].tracks[0].keys[0]).unwrap(),
+            serde_json::to_string(&doc.animations[0].tracks[0].keys[5]).unwrap(),
+        ];
+        let check_outside = |document: &Document| {
+            let track = &document.animations[0].tracks[0];
+            assert_eq!(serde_json::to_string(&track.keys[0]).unwrap(), outside[0]);
+            assert_eq!(
+                serde_json::to_string(track.keys.last().unwrap()).unwrap(),
+                outside[1]
+            );
+            assert_eq!(
+                document.animations[0].tracks[1],
+                doc.animations[0].tracks[1]
+            );
+            assert_eq!(
+                document.animations[0].tracks[2],
+                doc.animations[0].tracks[2]
+            );
+            assert_eq!(document.animations[1], doc.animations[1]);
+        };
+        let mut session = Session::new(doc.clone()).unwrap();
+        let target = EditTarget::Animate {
+            animation: 0,
+            time: 0.6,
+        };
+        let mut local = session.authored_pose(target).unwrap().bone_locals()[0];
+        local.x = 17.;
+        session
+            .edit_pose(0, target, local, &[Property::X], false)
+            .unwrap();
+        let pending = session.pose_edits().clone();
+        let receipt = session
+            .offset_animation_keys(0, std::slice::from_ref(&seed), bounds, 0.2)
+            .unwrap();
+        let first = session.document().clone();
+        let first_memory = session.cycle_offset_memory().clone();
+        check_outside(&first);
+        for ((key, time), value) in first.animations[0].tracks[0]
+            .keys
+            .iter()
+            .zip([0., 0.25, 0.45, 0.7, 1.15, 1.25, 1.5])
+            .zip([101., -9.33333, 8., 30., -18., -9.33333, 101.])
+        {
+            close(key.time, time);
+            close(key.value, value);
+            if (bounds.start..=bounds.end).contains(&key.time) {
+                assert_eq!(key.curve, Curve::Linear);
+            }
+        }
+        assert_eq!(first.animations[0].tracks[0].keys.len(), 7);
+        assert_eq!(receipt.keys.len(), 5);
+        assert_eq!(
+            receipt.boundary_keys,
+            [
+                AnimationKey::Bone {
+                    bone: 1,
+                    property: Property::Y,
+                    time: 0.25,
+                },
+                AnimationKey::Bone {
+                    bone: 1,
+                    property: Property::Y,
+                    time: 1.25,
+                },
+            ]
+        );
+        let mapped = receipt.mappings[0].target.clone().unwrap();
+        assert_eq!(receipt.mappings[0].source, seed);
+        assert_eq!(receipt.mappings.len(), 1);
+        let AnimationKey::Bone { time, .. } = mapped else {
+            unreachable!()
+        };
+        close(time, 0.7);
+        let all_keys = selection(&first, &[0]);
+        let selectable = session
+            .cycle_offset_selectable_keys(0, &all_keys, bounds)
+            .unwrap();
+        assert_eq!(selectable.len(), 3);
+        assert!(selectable.contains(&mapped));
+        assert!(!selectable.contains(&all_keys[0]));
+        assert!(!selectable.contains(all_keys.last().unwrap()));
+        for boundary in &receipt.boundary_keys {
+            assert!(!selectable.contains(boundary));
+        }
+        for outside_seed in [&all_keys[0], all_keys.last().unwrap()] {
+            assert!(
+                session
+                    .offset_animation_keys(0, std::slice::from_ref(outside_seed), bounds, 0.1)
+                    .unwrap_err()
+                    .contains("outside")
+            );
+            session.begin_transaction();
+            assert!(
+                session
+                    .preview_offset_animation_keys(
+                        0,
+                        std::slice::from_ref(outside_seed),
+                        bounds,
+                        -0.1,
+                    )
+                    .unwrap_err()
+                    .contains("outside")
+            );
+            session.cancel_transaction();
+            assert_eq!(session.document(), &first);
+            assert_eq!(session.cycle_offset_memory(), &first_memory);
+            assert_eq!(session.pose_edits(), &pending);
+        }
+        // Subsequent movement keeps the original inner curves, rather than
+        // carrying the first generated boundary into the loop as a new anchor.
+        let repeated = session
+            .offset_animation_keys(0, std::slice::from_ref(&mapped), bounds, 0.1)
+            .unwrap();
+        let second = session.document().clone();
+        let second_memory = session.cycle_offset_memory().clone();
+        check_outside(&second);
+        for step in 0..=200 {
+            let time = bounds.start + step as f32 / 200.;
+            let source_time =
+                bounds.start + (time - bounds.start - repeated.phases[0].phase).rem_euclid(1.);
+            close(
+                sample(&second.animations[0].tracks[0], time),
+                sample(&doc.animations[0].tracks[0], source_time),
+            );
+        }
+        assert_eq!(session.pose_edits(), &pending);
+        assert_eq!(repeated.mappings[0].source, mapped);
+        let AnimationKey::Bone { time, .. } = repeated.mappings[0].target.as_ref().unwrap() else {
+            unreachable!()
+        };
+        close(*time, 0.8);
+        session.undo();
+        assert_eq!(session.document(), &first);
+        assert_eq!(session.cycle_offset_memory(), &first_memory);
+        session.redo();
+        assert_eq!(session.document(), &second);
+        assert_eq!(session.cycle_offset_memory(), &second_memory);
+        session.undo();
+        session.undo();
+        assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+        assert!(session.cycle_offset_memory().is_empty());
+        assert_eq!(session.pose_edits(), &pending);
+        session.begin_transaction();
+        for delta in [0.2, -0.2] {
+            session
+                .preview_offset_animation_keys(0, std::slice::from_ref(&seed), bounds, delta)
+                .unwrap();
+            check_outside(session.document());
+            assert_eq!(session.pose_edits(), &pending);
+        }
+        session.cancel_transaction();
+        assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+        assert!(session.cycle_offset_memory().is_empty());
+        assert_eq!(session.pose_edits(), &pending);
+        assert!(session.can_redo());
+        session.redo();
+        assert_eq!(session.document(), &first);
+        assert_eq!(session.cycle_offset_memory(), &first_memory);
+    }
+    // Non-Linear interpolation from the loop end into the suffix is an
+    // explicit conservative gate until separately calibrated in the editor.
+    let mut unsupported = source;
+    unsupported.animations[0].tracks[0].keys[4].curve = Curve::Stepped;
+    let mut session = Session::new(unsupported.clone()).unwrap();
+    assert!(
+        session
+            .offset_animation_keys(0, &[seed], bounds, 0.2)
+            .unwrap_err()
+            .contains("Linear")
+    );
+    assert_eq!(session.document(), &unsupported);
+    assert!(session.cycle_offset_memory().is_empty());
+    assert!(!session.can_undo());
+}
+
+#[test]
+fn cycle_offset_inner_loop_noops_and_phase_zero_rebuild_preserve_full_raw_state() {
+    let doc = inner_loop_fixture(true);
+    let raw = serde_json::to_string(&doc).unwrap();
+    let bounds = CycleOffsetRange {
+        start: 0.25,
+        end: 1.25,
+    };
+    let seed = AnimationKey::Bone {
+        bone: 1,
+        property: Property::Y,
+        time: 0.5,
+    };
+    let mut session = Session::new(doc).unwrap();
+    let target = EditTarget::Animate {
+        animation: 0,
+        time: 0.6,
+    };
+    let mut local = session.authored_pose(target).unwrap().bone_locals()[0];
+    local.x = 17.;
+    session
+        .edit_pose(0, target, local, &[Property::X], false)
+        .unwrap();
+    let pending = session.pose_edits().clone();
+    session
+        .dispatch(Command::RenameAnimation {
+            animation: 1,
+            name: "redo before inner capture".into(),
+        })
+        .unwrap();
+    session.undo();
+    let generation = session.document_generation();
+    let can_undo = session.can_undo();
+    let cached = session
+        .offset_animation_keys(0, std::slice::from_ref(&seed), bounds, 0.)
+        .unwrap();
+    let source_memory = session.cycle_offset_memory().clone();
+    assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+    assert_eq!(cached.keys.len(), 4);
+    assert_eq!(cached.mappings[0].target.as_ref(), Some(&seed));
+    assert_eq!(session.pose_edits(), &pending);
+    assert_eq!(session.document_generation(), generation);
+    assert_eq!(session.can_undo(), can_undo);
+    assert!(session.can_redo());
+    let moved = session
+        .offset_animation_keys(0, &[seed], bounds, 0.25)
+        .unwrap();
+    let shifted_raw = serde_json::to_string(session.document()).unwrap();
+    let shifted_memory = session.cycle_offset_memory().clone();
+    session
+        .dispatch(Command::RenameAnimation {
+            animation: 1,
+            name: "redo after inner shift".into(),
+        })
+        .unwrap();
+    session.undo();
+    let generation = session.document_generation();
+    for delta in [-2., 1.] {
+        let noop = session
+            .offset_animation_keys(0, &moved.keys, bounds, delta)
+            .unwrap();
+        assert_eq!(noop.keys, moved.keys);
+        assert_eq!(noop.boundary_keys, moved.boundary_keys);
+        let selectable = session
+            .cycle_offset_selectable_keys(0, &moved.keys, bounds)
+            .unwrap();
+        for mapping in noop.mappings {
+            assert_eq!(
+                mapping.target.as_ref(),
+                selectable
+                    .contains(&mapping.source)
+                    .then_some(&mapping.source)
+            );
+        }
+        assert_eq!(
+            serde_json::to_string(session.document()).unwrap(),
+            shifted_raw
+        );
+        assert_eq!(session.cycle_offset_memory(), &shifted_memory);
+        assert_eq!(session.pose_edits(), &pending);
+        assert_eq!(session.document_generation(), generation);
+        assert!(session.can_redo());
+    }
+    session.undo();
+    assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+    assert_eq!(session.cycle_offset_memory(), &source_memory);
+    session.redo();
+    assert_eq!(
+        serde_json::to_string(session.document()).unwrap(),
+        shifted_raw
+    );
+    assert_eq!(session.cycle_offset_memory(), &shifted_memory);
+    let mapped = moved.mappings[0].target.clone().unwrap();
+    let restored = session
+        .offset_animation_keys(0, &[mapped], bounds, -0.25)
+        .unwrap();
+    assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+    assert_eq!(session.cycle_offset_memory(), &source_memory);
+    assert_eq!(session.pose_edits(), &pending);
+    assert_eq!(restored.keys, cached.keys);
+    assert_eq!(restored.boundary_keys, cached.boundary_keys);
+    assert_eq!(restored.mappings[0].target, cached.mappings[0].target);
+}
+
+#[test]
+fn cycle_offset_inner_loop_outside_raw_bits_are_stale_before_mask_or_noop() {
+    let doc = inner_loop_fixture(true);
+    let bounds = CycleOffsetRange {
+        start: 0.25,
+        end: 1.25,
+    };
+    let seed = AnimationKey::Bone {
+        bone: 1,
+        property: Property::Y,
+        time: 0.5,
+    };
+    let mut session = Session::new(doc).unwrap();
+    let receipt = session
+        .offset_animation_keys(0, &[seed], bounds, 0.25)
+        .unwrap();
+    let shifted = session.document().clone();
+    let raw = serde_json::to_string(&shifted).unwrap();
+    let memory = session.cycle_offset_memory().clone();
+    let pending = session.pose_edits().clone();
+    let generation = session.document_generation();
+    let history = (session.can_undo(), session.can_redo());
+    let frozen =
+        CycleOffsetPlan::capture_with_memory(&shifted, 0, &receipt.keys, bounds, &memory).unwrap();
+    let last = shifted.animations[0].tracks[0].keys.len() - 1;
+    for (key_index, handle_index) in [(0, 1), (last, 3)] {
+        let mut stale = shifted.clone();
+        let Curve::BezierOffset(handles) = &mut stale.animations[0].tracks[0].keys[key_index].curve
+        else {
+            unreachable!()
+        };
+        assert_eq!(handles[handle_index].to_bits(), (-0_f32).to_bits());
+        handles[handle_index] = 0.;
+        // Numeric equality must not hide a changed outside source bit.
+        assert_eq!(stale, shifted);
+        assert_ne!(serde_json::to_string(&stale).unwrap(), raw);
+        assert!(frozen.advance(&stale, 0.).unwrap_err().contains("Stale"));
+        assert!(
+            cycle_offset_selectable_keys(&stale, 0, &receipt.keys, bounds, &memory)
+                .unwrap_err()
+                .contains("Stale")
+        );
+        assert_eq!(serde_json::to_string(session.document()).unwrap(), raw);
+        assert_eq!(session.cycle_offset_memory(), &memory);
+        assert_eq!(session.pose_edits(), &pending);
+        assert_eq!(session.document_generation(), generation);
+        assert_eq!((session.can_undo(), session.can_redo()), history);
+    }
 }
 
 #[test]

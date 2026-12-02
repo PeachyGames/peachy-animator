@@ -1,5 +1,27 @@
 # First-slice validation — November 5, 2026
 
+## Closed inner-loop Offset — December 2, 2026
+
+The resumed branch passes 22 focused engine, 16 native-workspace event, six MCP
+unit and three actual-stdio tests (47 total), with at most two workers. Formatting,
+all-target Clippy with warnings denied, workspace build and seven-crate architecture
+checks pass. No full suite or canceled female-pose verification was run.
+
+Actual Peachy input offsets the original fixture's frames 15..75 by +12, keeps
+outside keys exact, and verifies one-step Undo/Redo and the saved typed document.
+A fresh process restores the exact whole document with one image, empty pending
+edits/history and no Offset memory. Both owned Peachy processes and the reference
+Spine process are closed. The native saved result is
+[`cycle-offset-inner-loop-native.peachy`](../examples/peach-bot/cycle-offset-inner-loop-native.peachy).
+
+Its four clips pass 208 external Spine 4.3 runtime poses at tolerance 0.001;
+maximum world error is 0.00001547993635142575 and Region error is
+0.0000152587890625. The edited inner-loop clip's maximum world error is
+0.000011085684093359305. This is the original seven-bone/one-image Region fixture,
+not new mesh/private-asset coverage or full UI parity. See the
+[review](evidence/cycle-offset-domains/index.html) and
+[receipt](evidence/cycle-offset-domains/receipt.json).
+
 ## Native Cycle Offset and selection mappings — November 16, 2026
 
 Bounded native acceptance passes on Desktop `dc60e423…b2998`: fast single/mixed

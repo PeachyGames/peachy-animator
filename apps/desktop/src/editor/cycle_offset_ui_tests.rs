@@ -150,6 +150,83 @@ fn pending_and_redo(editor: &mut Editor) -> peachy_engine::PoseEdits {
 }
 
 #[test]
+fn cycle_offset_ui_inner_loop_keeps_outside_keys_and_filters_their_hits() {
+    let (mut editor, ctx) = fixture();
+    let mut doc = editor.session.document().clone();
+    doc.animations[0].tracks[0].keys = [
+        (0., 101.),
+        (0.25, 8.),
+        (0.5, 30.),
+        (0.95, -18.),
+        (1.25, 8.),
+        (1.5, 101.),
+    ]
+    .into_iter()
+    .map(|(time, value)| Keyframe {
+        time,
+        value,
+        curve: Curve::Linear,
+    })
+    .collect();
+    editor.session = Session::new(doc.clone()).unwrap();
+    editor.session.set_skin(&editor.skin);
+    editor.key_selection = Default::default();
+    editor
+        .cycle_offset
+        .bounds
+        .insert(0, [Some(0.25), Some(1.25)]);
+    settle(&mut editor, &ctx);
+    enable(&mut editor, &ctx);
+    let mask = editor.cycle_offset_selectable().unwrap();
+    assert!(!mask.contains(&seed(8, Property::Y, 0.)));
+    assert!(!mask.contains(&seed(8, Property::Y, 1.5)));
+    assert!(
+        !editor
+            .capture_targets
+            .contains_key("timelineKey:bone:8:Y:0")
+    );
+    assert!(
+        !editor
+            .capture_targets
+            .contains_key("timelineKey:bone:8:Y:5")
+    );
+    assert!(editor.key_selection.keys().is_empty());
+    click(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:2",
+        egui::Modifiers::NONE,
+    );
+    assert_eq!(editor.key_selection.keys(), &[seed(8, Property::Y, 0.5)]);
+    let (_, held) = preview(
+        &mut editor,
+        &ctx,
+        "timelineKey:bone:8:Y:2",
+        12.,
+        egui::Modifiers::NONE,
+    );
+    assert!(editor.error.is_none(), "{:?}", editor.error);
+    let receipt = editor.cycle_offset.receipt.as_ref().unwrap();
+    assert_eq!(receipt.keys.len(), 5);
+    assert_eq!(
+        receipt.boundary_keys,
+        [seed(8, Property::Y, 0.25), seed(8, Property::Y, 1.25)]
+    );
+    assert_eq!(editor.key_selection.len(), 1);
+    let keys = &editor.session.document().animations[0].tracks[0].keys;
+    assert_eq!(keys.len(), 7);
+    assert_eq!(keys[0], doc.animations[0].tracks[0].keys[0]);
+    assert_eq!(keys[6], doc.animations[0].tracks[0].keys[5]);
+    assert!((keys[1].value - -9.33333).abs() < 0.0001);
+    pointer(&mut editor, &ctx, held, false, egui::Modifiers::NONE);
+    let after = editor.session.document().clone();
+    editor.undo();
+    assert_eq!(editor.session.document(), &doc);
+    editor.redo();
+    assert_eq!(editor.session.document(), &after);
+}
+
+#[test]
 fn cycle_offset_ui_single_seed_two_previews_select_only_mapped_seed_and_commit_once() {
     let (mut editor, ctx) = fixture();
     select_single(&mut editor, &ctx);

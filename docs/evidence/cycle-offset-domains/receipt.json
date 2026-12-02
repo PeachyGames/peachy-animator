@@ -1,0 +1,361 @@
+{
+  "status": "verified",
+  "date": "2026-12-02",
+  "owner": "codex-peachy-offset",
+  "branch": "feat/training-deform-authoring",
+  "starting_commit": "6687cc2dc41b60ee027b9483edb235abb6580e20",
+  "purpose": "Closed inner-loop cycle offsets with exact outside key preservation",
+  "native_format": 23,
+  "commands": 64,
+  "mcp_tools": 25,
+  "checks": [
+    {
+      "check": "engine-offset",
+      "exit_code": 0,
+      "result_lines": [
+        "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 428 filtered out; finished in 0.01s"
+      ]
+    },
+    {
+      "check": "desktop-offset",
+      "exit_code": 0,
+      "result_lines": [
+        "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 403 filtered out; finished in 2.03s"
+      ]
+    },
+    {
+      "check": "mcp-offset",
+      "exit_code": 0,
+      "result_lines": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.62s"
+      ]
+    },
+    {
+      "check": "clippy",
+      "exit_code": 0,
+      "result_lines": []
+    },
+    {
+      "check": "build",
+      "exit_code": 0,
+      "result_lines": []
+    },
+    {
+      "check": "fmt",
+      "exit_code": 0
+    },
+    {
+      "check": "architecture",
+      "exit_code": 0,
+      "crates": 7
+    }
+  ],
+  "focused_tests": {
+    "engine": 22,
+    "desktop": 16,
+    "mcp_unit": 6,
+    "mcp_stdio": 3,
+    "total": 47,
+    "workers": 2
+  },
+  "native_reference": {
+    "reference": "Installed Spine 4.3.26",
+    "fps": 60,
+    "source_sha256": "fc402228422c7b413c940b12a9d1a7902dafda8f01191599acc3a0a22401ff42",
+    "observations": [
+      {
+        "case": "stepped-plus36",
+        "clip": "cycle_03_descending_and_stepped",
+        "delta_seconds": 0.6,
+        "visible_loop_seconds": [
+          0,
+          1
+        ],
+        "export_sha256": "0148644e4ecc4294aed880b8088d0b8eaf445769208480000cf4fe343d7fd012",
+        "driver": {
+          "translatey": [
+            {
+              "value": 36,
+              "curve": "stepped"
+            },
+            {
+              "time": 0.2,
+              "value": -16
+            },
+            {
+              "time": 0.6,
+              "value": 8
+            },
+            {
+              "time": 0.8,
+              "value": 36,
+              "curve": "stepped"
+            },
+            {
+              "time": 1,
+              "value": 36
+            }
+          ]
+        },
+        "follower_unchanged": true
+      },
+      {
+        "case": "stepped-plus24",
+        "clip": "cycle_03_descending_and_stepped",
+        "delta_seconds": 0.4,
+        "visible_loop_seconds": [
+          0,
+          1
+        ],
+        "export_sha256": "e14bf38733f1891693487b1b81251c1bcc72015f707c58868c1e30da7139207a",
+        "driver": {
+          "translatey": [
+            {
+              "value": -16
+            },
+            {
+              "time": 0.4,
+              "value": 8
+            },
+            {
+              "time": 0.6,
+              "value": 36,
+              "curve": "stepped"
+            },
+            {
+              "time": 1,
+              "value": -16
+            }
+          ]
+        },
+        "follower_unchanged": true
+      },
+      {
+        "case": "stepped-minus12",
+        "clip": "cycle_03_descending_and_stepped",
+        "delta_seconds": -0.2,
+        "visible_loop_seconds": [
+          0,
+          1
+        ],
+        "export_sha256": "dc23445b6010dc5730ba27aa7536275f4d6b32cd1045c0c8556fe3ee8c8dce50",
+        "driver": {
+          "translatey": [
+            {
+              "value": 36,
+              "curve": "stepped"
+            },
+            {
+              "time": 0.4,
+              "value": -16
+            },
+            {
+              "time": 0.8,
+              "value": 8
+            },
+            {
+              "time": 1,
+              "value": 36
+            }
+          ]
+        },
+        "follower_unchanged": true
+      },
+      {
+        "case": "stepped-plus60",
+        "clip": "cycle_03_descending_and_stepped",
+        "delta_seconds": 1,
+        "visible_loop_seconds": [
+          0,
+          1
+        ],
+        "export_sha256": "e428e3fee7a6f27f1573ec2baa1f45678543b697aaf65917ae16ecee948f7a72",
+        "driver": {
+          "translatey": [
+            {
+              "value": 8
+            },
+            {
+              "time": 0.2,
+              "value": 36,
+              "curve": "stepped"
+            },
+            {
+              "time": 0.6,
+              "value": -16
+            },
+            {
+              "time": 1,
+              "value": 8
+            }
+          ]
+        },
+        "follower_unchanged": true
+      },
+      {
+        "case": "nonzero-positioned-plus12",
+        "clip": "cycle_04_nonzero_loop_bounds",
+        "delta_seconds": 0.2,
+        "visible_loop_seconds": [
+          0.25,
+          1.25
+        ],
+        "export_sha256": "53929bc8cf10c7b8173ad61fe5c99e76c8ebb1aa6756715f2ad9b4bf7c7e55b2",
+        "driver": {
+          "translatey": [
+            {
+              "value": 101
+            },
+            {
+              "time": 0.25,
+              "value": -9.33333
+            },
+            {
+              "time": 0.45,
+              "value": 8
+            },
+            {
+              "time": 0.7,
+              "value": 30
+            },
+            {
+              "time": 1.15,
+              "value": -18
+            },
+            {
+              "time": 1.25,
+              "value": -9.33333
+            },
+            {
+              "time": 1.5,
+              "value": 101
+            }
+          ]
+        },
+        "follower_unchanged": true
+      },
+      {
+        "case": "outside-plus12",
+        "clip": "cycle_04_nonzero_loop_bounds",
+        "delta_seconds": 0.2,
+        "visible_loop_seconds": [
+          0.25,
+          1.25
+        ],
+        "export_sha256": "b9c87ed3b602be611ddc0a67859a6278f03e3f7fd28633ec54e51c78616d2355",
+        "driver": {
+          "translatey": [
+            {
+              "value": 26.600027
+            },
+            {
+              "time": 0.2,
+              "value": 101
+            },
+            {
+              "time": 0.45,
+              "value": 8
+            },
+            {
+              "time": 0.7,
+              "value": 30
+            },
+            {
+              "time": 1.15,
+              "value": -18
+            },
+            {
+              "time": 1.45,
+              "value": 8
+            },
+            {
+              "time": 1.5,
+              "value": 26.600027
+            }
+          ]
+        },
+        "follower_unchanged": true
+      }
+    ]
+  },
+  "native_application": {
+    "sha256": "cffc61fad288e2359e7e298c6bd408024a3469cce95a9b9bf6f594e7c4be7e72",
+    "bounds_seconds": [
+      0.25,
+      1.25
+    ],
+    "selected_seed_seconds": 0.5,
+    "movement_seconds": 0.2,
+    "outside_keys_exact": true,
+    "one_step_undo_redo": true,
+    "saved_typed_document_exact": true,
+    "fresh_process_document_exact": true,
+    "fresh_history_memory_pending_empty": true,
+    "image_count": 1,
+    "capture_sha256": "830ea086df9a9a34a17051429a0c242d1d69ac425e23b1a04c7e5b1447b6a5da",
+    "manual_fit": true,
+    "tree_filtered": true,
+    "inner_size": [
+      1500,
+      948
+    ],
+    "owned_processes_closed": true
+  },
+  "runtime": {
+    "poses": 208,
+    "clips": 4,
+    "tolerance": 0.001,
+    "max_world_error": 1.547993635142575e-05,
+    "max_region_error": 1.52587890625e-05,
+    "private_assets": false
+  },
+  "example": {
+    "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
+    "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
+  },
+  "limits": [
+    "Bone scalar loops need exact equal-valued endpoint keys.",
+    "Non-Linear outgoing loop-end curves with later keys refuse.",
+    "Outside seeds refuse; native full-track range inference remains open.",
+    "Other timeline families and live desktop MCP bridge remain open.",
+    "Hosted CI and main integration remain open."
+  ],
+  "temporary_outputs": {
+    "owner": "codex-peachy-offset",
+    "purpose": "Native reference/application captures and focused Rust verification",
+    "path": "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-domains-20261202",
+    "budget_bytes": 3000000000,
+    "end_condition": "Verified local feature commit and current review retained; staging retired"
+  },
+  "disposable_paths": [
+    "/Users/chris/Development/2-Areas/ppg/qa-evidence/.staging/peachy-offset-domains-20261202"
+  ],
+  "retained_dependencies": [
+    {
+      "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/docs/evidence/cycle-offset-domains",
+      "end_condition": "Retire when superseded by the next accepted cycle-offset review"
+    },
+    {
+      "path": "/Users/chris/Development/2-Areas/ppg/peachy-animator/examples/peach-bot/cycle-offset-inner-loop-native.peachy",
+      "end_condition": "Retain as the editable original fixture while this feature needs regression/review coverage"
+    }
+  ],
+  "browser_handoff": {
+    "session": "peachy-offset-review-1e6244",
+    "profile": "/Users/chris/Development/2-Areas/ppg/qa-evidence/browser-profiles/peachy-offset-review-1e6244",
+    "pid": 74354,
+    "port": 9412,
+    "process_identity": "Wed Dec  2 09:16:25 2026     /Users/chris/Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --remote-debugging-address=127.0.0.1 --remote-debugging-port=9412 --no-first-run --no-default-browser-check --disable-session-crashed-bubble --disk-cache-size=134217728 --media-cache-size=33554432 --window-size=1200,900 --user-data-dir=/Users/chris/Development/2-Areas/ppg/qa-evidence/browser-profiles/peachy-offset-review-1e6244 about:blank",
+    "title": "Peachy Animator \u2014 inner-loop offsets",
+    "loading": false,
+    "visible_window": true,
+    "exact_pid_activated": true,
+    "screenshot_inspected": true,
+    "pinned_version": "156.0.8078.4",
+    "mapped_executable_matches_pin": true,
+    "stale_clones_removed": [],
+    "end_condition": "User closes intentional review; launcher watcher preserves profile and retires only allowlisted inactive caches"
+  }
+}

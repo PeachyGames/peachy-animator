@@ -1,5 +1,27 @@
 # Implementation provenance
 
+## Closed inner-loop Offset — December 2, 2026
+
+Independent code extends the existing periodic planner by separating immutable
+outside keys from the closed inner source, reconstructing complete tracks and
+validating full raw expected data before any edit or mask query. No format or
+persistent command is added.
+
+Installed Spine 4.3.26 black-box input/output uses our original four-clip fixture
+and original blue cutout. Accepted controls: Stepped +36/+24/−12 and full-period
++60, an explicit 15..75 inner range with a +12 interior seed, and a distinct
+outside seed that falls back to full-track movement. A first inner-range attempt
+missed after timeline geometry changed; its unchanged export is excluded. Only
+positioned, visibly selected input is used as the inner-range observation.
+Reference captures are disposable; the compact receipt retains numeric results
+and export hashes. No proprietary implementation was inspected or copied.
+
+Actual Peachy native input, complete saved/fresh typed-document comparison and
+external runtime API comparisons verify the bounded extension. Outgoing
+non-Linear end curves and outside-seed range inference remain explicit gates.
+See [scope](slices/cycle-offset.md#closed-inner-loops--december-2-2026) and
+[receipt](evidence/cycle-offset-domains/receipt.json).
+
 ## Leaf clipboard target references and receipts — November 15, 2026
 
 Five owned Spine 4.3.26 black-box goldens use the original six-bone/two-region

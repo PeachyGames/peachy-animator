@@ -1,5 +1,16 @@
 # Spine workspace and interaction parity
 
+## Closed inner-loop Offset — December 2, 2026
+
+The existing Loop Start/End controls now accept a closed inner loop while keys
+outside it remain unchanged. The shared mask excludes outside keys from Offset
+hits/selection; receipts retain only mapped inner seeds. Other timeline modes
+keep their existing behavior. Outside-seed full-track inference and nonlinear
+outgoing end transitions remain open. Current native checks and their exact
+limits are in the [review](evidence/cycle-offset-domains/index.html) and
+[receipt](evidence/cycle-offset-domains/receipt.json). The November section below
+retains its historical evidence and counts.
+
 ## Bounded native Cycle Offset — November 16, 2026
 
 **Native Offset acceptance passes on Desktop `dc60e423…b2998`**, retaining

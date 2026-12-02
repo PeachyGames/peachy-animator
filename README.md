@@ -1,5 +1,11 @@
 # Peachy Animator
 
+December 2: resumed the authoring branch with closed inner-loop Cycle Offset.
+An explicit loop can sit inside a longer Bone scalar track while preserving
+outside keys. See the [current review](docs/evidence/cycle-offset-domains/index.html),
+[verification](docs/evidence/cycle-offset-domains/receipt.json) and
+[remaining scope](docs/slices/cycle-offset.md#closed-inner-loops--december-2-2026).
+
 The current **bounded cycle Offset native/MCP checkpoint is verified**: native **v23 /64
 commands /25 MCP tools**. `offset_animation_keys` uses exact key seeds to offset
 whole closed Bone/property tracks; `reset_cycle_offset_memory` explicitly clears

@@ -1,0 +1,21 @@
+{
+  "owner": "codex-peachy-offset",
+  "purpose": "Current standalone feature review, numeric verification and editable original native result",
+  "reason": "Selected review embeds one inspected native capture; source fixture supports current regression and review",
+  "budget_bytes": 4000000,
+  "end_condition": "Retire review when superseded by the next accepted cycle-offset review; retain editable fixture while regression coverage depends on it",
+  "files": [
+    {
+      "path": "docs/evidence/cycle-offset-domains/index.html",
+      "sha256": "60e2eea0e4eac774ea7f668744db7910ff8348891697344466dd37fefdd2b5f8"
+    },
+    {
+      "path": "docs/evidence/cycle-offset-domains/receipt.json",
+      "sha256": "6da2d10730f830e57283c0863637f6d2bd4993b5bc9c115c125d7f4c5f16da70"
+    },
+    {
+      "path": "examples/peach-bot/cycle-offset-inner-loop-native.peachy",
+      "sha256": "4f5fb3f90f8413c33149b2c9c5a45dcb4e9af27e37a50d4fdd341bddcbb494b0"
+    }
+  ]
+}

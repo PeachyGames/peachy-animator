@@ -1,5 +1,39 @@
 # Cycle Offset authoring — November 16, 2026
 
+## Closed inner loops — December 2, 2026
+
+The shared planner now accepts a closed loop inside a longer Bone scalar track.
+It requires exact keys at both explicit bounds with equal endpoint values.
+Immutable prefix/suffix buffers preserve every outside key's time, value and
+curve bits; original-curve memory stores only the inner loop, while stale checks
+still bind the complete current track. Whole-period no-ops slice only the current
+inner keys, and phase zero reconstructs the exact original full track. Receipts
+contain only inner affected keys and loop boundaries. Queries mask outside keys;
+action requests containing outside seeds refuse atomically.
+
+Installed Spine 4.3.26, original fixture at 60 FPS: range15..75, source driver
+times0/15/30/57/75/90 and values101/8/30/−18/8/101. A selected Frame30 key moved
++12 frames. Export gives times0/15/27/42/69/75/90 and values
+101/−9.33333/8/30/−18/−9.33333/101; the follower is unchanged. The first attempt
+missed the key after the field blur changed timeline geometry, so only the
+positioned control is accepted. A separate outside Frame0 seed offsets the full
+0..90 track; Peachy's explicit-range action does not yet infer that fallback.
+
+Fresh driver-only Stepped controls confirm +36 (cut within the held interval),
++24 (jump at loop start), −12 (backward wrap) and +60 (all four source clips
+unchanged after expanding omitted zero defaults). Regression samples inspect
+the actual f32 anchor and its immediate predecessor/successor, rather than
+skipping discontinuities or treating rounded frame labels as exact times.
+
+If keys follow the loop, a non-Linear outgoing end curve currently refuses:
+its native transition handling remains uncalibrated. Missing endpoints and
+unequal endpoint values also refuse. This is a bounded extension, not open-loop,
+outside-seed inference, all-timeline or live-GUI-MCP parity. The older November
+counts and limits below describe their original checkpoints. Current checks,
+native application acceptance and cleanup are in the
+[receipt](../evidence/cycle-offset-domains/receipt.json) and
+[standalone review](../evidence/cycle-offset-domains/index.html).
+
 **Bounded native/engine/MCP Offset checkpoint verified; full parity remains
 open.** Native v23 and 64 persistent commands are unchanged; the current
 25-tool server exposes `offset_animation_keys` and `reset_cycle_offset_memory`
@@ -64,15 +98,16 @@ transaction.
 
 ## Current scope and refusal
 
-Every requested identity must be an exact existing Bone scalar key. One or more
+Every requested identity must be an exact existing Bone scalar key inside the explicit loop. One or more
 actual-anchor seeds select their whole property tracks; multiple seeds on one
 property still offset it once. Known generated seams do not seed a track and map
 to `None`, even in a mixed request. An all-generated request succeeds without
 changing Document, pending values, memory, authoring history or redo; its affected
 keys/boundaries/phases are empty. The MCP successful-mutator revision still
-advances. Each affected track must have at least two keys, exactly
+advances. Each affected loop must have at least two keys, exactly
 fill the finite nonnegative ordered loop bounds, and have equal first/end values.
-Empty selection, other typed families, outside-range tracks, duplicate or unknown
+Outside keys are retained under the December 2 extension above.
+Empty selection, other typed families, outside-range seeds, duplicate or unknown
 identities, nonfinite inputs and collapsed/unrepresentable times refuse
 atomically. This whole-track expansion is specific to Offset; ordinary
 `MoveAnimationKeys` continues to address selected keys. Broader track types and

@@ -4,10 +4,30 @@ Written November 10, 2026, at the end of the import-parity push. Read this
 first, then `AGENTS.md`. The workspace rules in `../AGENTS.md` and `../CLAUDE.md`
 still apply.
 
-## Current progress — November 16, 2026
+## Resumed — December 2, 2026
 
-Paused at Chris's request after this verified checkpoint. Resume with the next
-Offset calibration below; do not treat the broader parity goal as complete.
+Chris requested continuation of `feat/training-deform-authoring` from `6687cc2`.
+The next slice adds closed inner-loop Offset: explicit equal-valued endpoint
+keys can sit inside a longer Bone scalar track. Keys before/after the loop stay
+raw-exact, and receipts and hit masks address the inner loop only. Installed
+Spine 4.3.26 confirmed the original 15..75-frame case with outside sentinels,
+plus Stepped +36/+24/−12-frame and full-period controls. See the
+[current review](evidence/cycle-offset-domains/index.html),
+[receipt](evidence/cycle-offset-domains/receipt.json) and
+[scope](slices/cycle-offset.md#closed-inner-loops--december-2-2026).
+
+Outside seeds still refuse explicitly: Spine's outside-seed control switches
+to the full track even while the inner bounds stay visible. That inference is
+not yet implemented. Missing/mismatched endpoints, non-Linear outgoing end
+curves when later keys exist, open loops and other timeline families remain
+separate gates. Next: calibrate that outgoing-curve case and outside-seed range
+inference, then broader typed tracks. The live desktop MCP bridge and hosted
+CI/main integration remain open. The canceled female-pose full run stays canceled.
+
+## Previous checkpoint — November 16, 2026
+
+This was the paused checkpoint before December 2's resumption. Do not treat the
+broader parity goal as complete.
 
 The current shared engine/MCP checkpoint is **native v23 /64 commands /25 MCP tools**.
 The earlier desktop checkpoint verifies ordered multi-Bone selection, translation,

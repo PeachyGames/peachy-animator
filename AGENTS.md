@@ -1,5 +1,11 @@
 # Peachy Animator
 
+December 2 continuation: closed inner-loop Cycle Offset preserves raw outside
+keys, masks outside hits and returns inner-only receipts. See
+`docs/slices/cycle-offset.md` and `docs/evidence/cycle-offset-domains/receipt.json`.
+Outside-seed range inference and nonlinear outgoing end curves remain explicit
+gates. `docs/NEXT-RUN.md` records the resumed branch and next calibration.
+
 Current Cycle Offset checkpoint: native v23 /64 commands /25 MCP tools. Bounded
 native controls, exact requested-key mappings, generated-seam filtering and reset
 are accepted on Desktop dc60e423…b2998, including the fast release repair.

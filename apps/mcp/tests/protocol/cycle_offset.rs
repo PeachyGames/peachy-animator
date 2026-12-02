@@ -119,6 +119,122 @@ fn assert_phases(receipt: &Value, expected: &[f64]) {
 }
 
 #[tokio::test]
+async fn stdio_cycle_offset_closed_inner_loop_preserves_outside_data_and_reopens() {
+    use peachy_document::{Curve, Document, Keyframe};
+    let root = Sandbox::new();
+    let mut native =
+        peachy_io::decode_project(std::str::from_utf8(&fixture(&root.0)).unwrap()).unwrap();
+    native.animations[0].tracks[0].keys = [
+        (0., 101.),
+        (0.25, 8.),
+        (0.5, 30.),
+        (0.95, -18.),
+        (1.25, 8.),
+        (1.5, 101.),
+    ]
+    .into_iter()
+    .map(|(time, value)| Keyframe {
+        time,
+        value,
+        curve: Curve::Linear,
+    })
+    .collect();
+    peachy_io::create_project(&root.0.join("inner.peachy"), &native).unwrap();
+    let source = fs::read(root.0.join("inner.peachy")).unwrap();
+    let client = start(&root.0).await;
+    mutate(&client, "open_project", json!({"path":"inner.peachy"})).await;
+    let baseline = doc(&client).await;
+    let receipt = mutate(
+        &client,
+        "offset_animation_keys",
+        json!({
+            "animation":0,"keys":[{"type":"bone","bone":1,"property":"y","time":0.5}],
+            "range":{"start":0.25,"end":1.25},"delta":0.2
+        }),
+    )
+    .await;
+    assert_phases(&receipt, &[0.2]);
+    assert_eq!(receipt["keys"].as_array().unwrap().len(), 5);
+    assert_eq!(receipt["boundaryKeys"][0]["time"], 0.25);
+    assert_eq!(receipt["boundaryKeys"][1]["time"], 1.25);
+    assert!(
+        receipt["keys"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|key| { (0.25..=1.25).contains(&key["time"].as_f64().unwrap()) })
+    );
+    let changed = doc(&client).await;
+    let actual = changed["document"]["animations"][0]["tracks"][0]["keys"]
+        .as_array()
+        .unwrap();
+    assert_eq!(actual.len(), 7);
+    for ((key, time), value) in actual
+        .iter()
+        .zip([0., 0.25, 0.45, 0.7, 1.15, 1.25, 1.5])
+        .zip([101., -9.33333, 8., 30., -18., -9.33333, 101.])
+    {
+        assert!((key["time"].as_f64().unwrap() - time).abs() < 0.0001);
+        assert!((key["value"].as_f64().unwrap() - value).abs() < 0.0001);
+        assert_eq!(key["curve"], "linear");
+    }
+    let original = &baseline["document"]["animations"][0]["tracks"][0]["keys"];
+    assert_eq!(actual.first().unwrap(), &original[0]);
+    assert_eq!(actual.last().unwrap(), &original[5]);
+    assert_eq!(
+        changed["document"]["animations"][0]["tracks"][1],
+        baseline["document"]["animations"][0]["tracks"][1]
+    );
+    assert_eq!(
+        changed["document"]["animations"][0]["tracks"][2],
+        baseline["document"]["animations"][0]["tracks"][2]
+    );
+    rejected(
+        &client,
+        "offset_animation_keys",
+        json!({
+            "expected_revision":changed["state"]["revision"],"animation":0,
+            "keys":[{"type":"bone","bone":1,"property":"y","time":0}],
+            "range":{"start":0.25,"end":1.25},"delta":0.2
+        }),
+    )
+    .await;
+    mutate(&client, "history", json!({"action":"undo"})).await;
+    let undone = doc(&client).await;
+    assert_eq!(undone["document"], baseline["document"]);
+    assert_eq!(undone["state"]["hasCycleOffsetMemory"], false);
+    mutate(&client, "history", json!({"action":"redo"})).await;
+    assert_eq!(doc(&client).await["document"], changed["document"]);
+    mutate(&client, "save_project", json!({"directory":"inner-saved"})).await;
+    let saved: Document = peachy_io::decode_project(
+        &fs::read_to_string(root.0.join("inner-saved/project.peachy")).unwrap(),
+    )
+    .unwrap();
+    let expected: Document = serde_json::from_value(changed["document"].clone()).unwrap();
+    assert_eq!(saved, expected);
+    mutate(
+        &client,
+        "open_project",
+        json!({
+            "path":"inner-saved/project.peachy","discard_changes":true
+        }),
+    )
+    .await;
+    let reopened = doc(&client).await;
+    assert_eq!(reopened["document"], changed["document"]);
+    for field in [
+        "hasCycleOffsetMemory",
+        "hasPendingEdits",
+        "canUndo",
+        "canRedo",
+    ] {
+        assert_eq!(reopened["state"][field], false);
+    }
+    assert_eq!(fs::read(root.0.join("inner.peachy")).unwrap(), source);
+    client.cancel().await.unwrap();
+}
+
+#[tokio::test]
 async fn stdio_cycle_offset_track_cohorts_reselection_pending_undo_and_reopen() {
     let root = Sandbox::new();
     let source = fixture(&root.0);
